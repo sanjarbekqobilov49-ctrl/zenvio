@@ -1,0 +1,30 @@
+{% extends "public/base_public.html" %}
+{% block title %}Maxfiylik siyosati — Zenvio{% endblock %}
+{% block content %}
+<section class="zv-section">
+  <div class="container" style="max-width: 860px">
+    <h1>Maxfiylik siyosati</h1>
+    <p class="text-muted">Oxirgi yangilanish: 2026-yil 2-noyabr</p>
+    <p>Zenvio biznes mijozlariga Instagram va Telegram orqali kelgan xabarlarni qayta ishlash xizmatini taqdim etadi. Ushbu siyosat qanday ma'lumot yig'ilishi, qanday ishlatilishi va qanday himoyalanishini tushuntiradi.</p>
+    <h4 class="mt-4">Qanday ma'lumotlar yig'iladi</h4>
+    <ul>
+      <li>Hisob ma'lumotlari: ism, elektron pochta, telefon, tashkilot nomi.</li>
+      <li>Ish maydoni sozlamalari, mahsulotlar, bilimlar bazasi va avtomatlashtirish qoidalari.</li>
+      <li>Mijozlar bilan suhbatlar, kontakt identifikatorlari va buyurtma ma'lumotlari.</li>
+      <li>AI so'rovlari bo'yicha token, sarf va xarajat ko'rsatkichlari.</li>
+      <li>Xavfsizlik va audit maqsadida texnik jurnallar.</li>
+    </ul>
+    <h4 class="mt-4">Ma'lumotlardan foydalanish</h4>
+    <p>Ma'lumotlar xizmatni ko'rsatish, AI javoblarini shakllantirish, buyurtmalarni boshqarish, to'lovlarni tasdiqlash, xavfsizlikni ta'minlash va statistik hisobotlar uchun ishlatiladi. Bir biznesning ma'lumotlari boshqa biznes kontekstida ishlatilmaydi.</p>
+    <h4 class="mt-4">Uchinchi tomon xizmatlari</h4>
+    <p>Telegram, Meta (Instagram), AI provayderi va to'lov provayderlari bilan aloqa ularning rasmiy API va maxfiylik talablari asosida amalga oshiriladi. Maxfiy tokenlar shifrlangan holda saqlanadi va loglarga to'liq yozilmaydi.</p>
+    <h4 class="mt-4">Saqlash va o'chirish</h4>
+    <p>Ma'lumotlar xizmat ko'rsatish uchun zarur muddat davomida saqlanadi. Foydalanuvchi o'z ma'lumotlarini eksport qilishni yoki hisobni o'chirishni so'rashi mumkin. Obuna tugagach ma'lumotlar darhol o'chirilmaydi; avtomatik javoblar to'xtatiladi va eksport imkoniyati beriladi.</p>
+    <h4 class="mt-4">Xavfsizlik</h4>
+    <p>HTTPS, xavfsiz cookie parametrlari, CSRF/XSS/SQL injection himoyasi, rol asosidagi ruxsatlar, rate limiting, shifrlangan tokenlar va audit jurnali qo'llaniladi. Ma'lumotlar bazasining zaxira nusxalari muntazam olinadi.</p>
+    <h4 class="mt-4">Aloqa</h4>
+    <p>Maxfiylik bo'yicha savollar uchun platforma administratoriga murojaat qiling.</p>
+    {% include "public/_company_details.html" %}
+  </div>
+</section>
+{% endblock %}

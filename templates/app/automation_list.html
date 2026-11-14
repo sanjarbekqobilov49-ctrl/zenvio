@@ -1,0 +1,73 @@
+{% extends "app/base_app.html" %}
+{% block title %}Avtomatlashtirish — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Avtomatlashtirish{% endblock %}
+{% block page_sub %}Qoidalar va bajarilish tarixi{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Avtomatlashtirish</h1>
+    <p class="zv-page-sub">Kichik ustuvorlik raqami avval ishlaydi. Qoidalar AI javobidan oldin tekshiriladi.</p>
+  </div>
+  {% if current_membership.is_manager %}
+  {% if current_membership.is_manager %}
+  <a href="{% url 'automation:create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Qoida</a>
+  {% endif %}
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Qoidalar ({{ rules|length }})</h5>
+        {% for rule in rules %}
+        <div class="border-bottom py-3">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-semibold">{{ rule.name }}</div>
+              <div class="d-flex gap-1 flex-wrap mt-1">
+                <span class="zv-status muted">{{ rule.get_trigger_display }}</span>
+                <span class="zv-status muted">{{ rule.get_action_display }}</span>
+                <span class="zv-status muted">ustuvorlik {{ rule.priority }}</span>
+                {% if rule.keyword %}<span class="zv-status muted">"{{ rule.keyword }}"</span>{% endif %}
+              </div>
+              {% if rule.message %}<div class="text-muted small mt-2">{{ rule.message|truncatechars:160 }}</div>{% endif %}
+            </div>
+            <span class="zv-status {% if rule.is_active %}connected{% else %}disabled{% endif %}">{{ rule.is_active|yesno:"Faol,To'xtatilgan" }}</span>
+          </div>
+          {% if current_membership.is_manager %}
+          <div class="d-flex gap-2 mt-2">
+            <a href="{% url 'automation:edit' rule.pk %}" class="btn zv-btn-ghost btn-sm">Tahrirlash</a>
+            <form method="post" action="{% url 'automation:toggle' rule.pk %}">{% csrf_token %}<button class="btn zv-btn-ghost btn-sm" type="submit">{{ rule.is_active|yesno:"To'xtatish,Yoqish" }}</button></form>
+            {% if current_membership.role == 'owner' or current_membership.role == 'admin' %}
+            <form method="post" action="{% url 'automation:delete' rule.pk %}" data-confirm="Qoida o'chirilsinmi?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="zv-empty"><span class="zv-icon mx-auto"><i class="bi bi-lightning"></i></span><div>Qoidalar yo'q. Salomlashish yoki ish vaqtidan tashqari javob qo'shing.</div>{% if current_membership.is_manager %}<a href="{% url 'automation:create' %}" class="btn zv-btn-primary btn-sm mt-3">Qoida yaratish</a>{% endif %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h6>So'nggi bajarilishlar</h6>
+        {% for execution in executions %}
+        <div class="border-bottom py-2">
+          <div class="d-flex justify-content-between gap-2">
+            <span class="small fw-semibold">{{ execution.rule.name }}</span>
+            <span class="zv-status {{ execution.status }}">{{ execution.get_status_display }}</span>
+          </div>
+          <div class="text-muted" style="font-size:.75rem">{{ execution.detail|default:"—" }} · {{ execution.created_at|date:"d.m H:i" }}</div>
+        </div>
+        {% empty %}
+        <div class="text-muted small mt-2">Bajarilishlar hali yo'q.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

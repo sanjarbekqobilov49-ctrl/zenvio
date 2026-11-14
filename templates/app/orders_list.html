@@ -1,0 +1,66 @@
+{% extends "app/base_app.html" %}
+{% block title %}Buyurtmalar — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Buyurtmalar{% endblock %}
+{% block page_sub %}Suhbatdan buyurtmagacha{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Buyurtmalar</h1>
+    <p class="zv-page-sub">{{ page_obj.paginator.count }} buyurtma</p>
+  </div>
+  {% if request.membership.can_operate %}
+  <a href="{% url 'orders:create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Buyurtma</a>
+  {% endif %}
+</div>
+
+<div class="zv-card mb-3">
+  <div class="zv-card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4"><input type="search" name="q" value="{{ q }}" placeholder="Buyurtma raqami" aria-label="Qidirish"></div>
+      <div class="col-md-3">
+        <select name="status" aria-label="Holat">
+          <option value="">Barcha holatlar</option>
+          {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="payment" aria-label="To'lov">
+          <option value="">Barcha to'lovlar</option>
+          {% for value, label in payment_statuses %}<option value="{{ value }}" {% if payment == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn zv-btn-primary" type="submit">Filtrlash</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="zv-card">
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table zv-table align-middle mb-0">
+      <thead><tr><th>Raqam</th><th>Mijoz</th><th>Summa</th><th>Holat</th><th>To'lov</th><th>Mas'ul</th><th>Sana</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><a href="{% url 'orders:detail' order.pk %}" class="fw-semibold">#{{ order.number }}</a></td>
+          <td class="small">{{ order.contact.display_name|default:"—" }}</td>
+          <td class="fw-semibold">{{ order.total|floatformat:0 }} {{ order.currency }}</td>
+          <td><span class="zv-status {{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><span class="zv-status {{ order.payment_status }}">{{ order.get_payment_status_display }}</span></td>
+          <td class="small text-muted">{{ order.assigned_to.display_name|default:"—" }}</td>
+          <td class="text-muted small">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="zv-empty">
+    <span class="zv-icon mx-auto"><i class="bi bi-bag"></i></span>
+    <div>Buyurtmalar yo'q. Suhbatdan yoki qo'lda yarating.</div>
+    {% if request.membership.can_operate %}<a href="{% url 'orders:create' %}" class="btn zv-btn-primary btn-sm mt-3">Buyurtma yaratish</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

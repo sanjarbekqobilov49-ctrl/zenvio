@@ -1,0 +1,54 @@
+{% extends "app/base_app.html" %}
+{% block title %}Ish maydoni sozlamalari — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Sozlamalar{% endblock %}
+{% block page_sub %}Biznes profili va aloqa ma'lumotlari{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Ish maydoni sozlamalari</h1>
+    <p class="zv-page-sub">Bu ma'lumotlar hisobotlar va AI kontekstida ishlatiladi.</p>
+  </div>
+  <a href="{% url 'workspaces:team' %}" class="btn zv-btn-ghost btn-sm"><i class="bi bi-people me-1"></i> Jamoa</a>
+</div>
+{% if not can_edit %}
+<div class="zv-callout warning mb-3">Sozlamalarni faqat biznes egasi, administrator yoki menejer o'zgartira oladi.</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="zv-callout danger mb-3">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="{% if field.name == 'description' or field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          {% if can_edit %}<button class="btn zv-btn-primary mt-4" type="submit">Saqlash</button>{% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body mb-3">
+      <h6>Ish maydoni ID</h6>
+      <code class="small">{{ current_workspace.slug|default:current_workspace.pk }}</code>
+      <div class="text-muted small mt-2">Yaratilgan: {{ current_workspace.created_at|date:"d.m.Y" }}</div>
+    </div>
+    <div class="zv-card zv-card-body">
+      <h6>Tezkor havolalar</h6>
+      <div class="d-grid gap-2 mt-2">
+        <a class="btn zv-btn-ghost btn-sm text-start" href="{% url 'channels:integrations' %}"><i class="bi bi-plug me-1"></i> Kanallarni ulash</a>
+        <a class="btn zv-btn-ghost btn-sm text-start" href="{% url 'ai:settings' %}"><i class="bi bi-robot me-1"></i> AI sozlamalari</a>
+        <a class="btn zv-btn-ghost btn-sm text-start" href="{% url 'billing:overview' %}"><i class="bi bi-credit-card me-1"></i> Obuna va limitlar</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "studio/base_studio.html" %}
+{% block title %}Foydalanuvchilar — Superadmin{% endblock %}
+{% block page_title %}Foydalanuvchilar{% endblock %}
+{% block page_sub %}{{ page_obj.paginator.count }} hisob{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="zv-page-title">Foydalanuvchilar</h1><p class="zv-page-sub">Bloklash faqat o'zingizdan boshqalarga nisbatan ishlaydi.</p></div>
+  <form method="get" class="d-flex gap-2">
+    <input type="search" name="q" value="{{ q }}" placeholder="Pochta yoki ism" aria-label="Qidirish">
+    <button class="btn zv-btn-primary btn-sm" type="submit">Qidirish</button>
+  </form>
+</div>
+<div class="zv-card">
+  <div class="table-responsive">
+    <table class="table zv-table align-middle mb-0">
+      <thead><tr><th>Foydalanuvchi</th><th>Ish maydonlari</th><th>Holat</th><th>Ro'yxatdan</th><th class="text-end">Amal</th></tr></thead>
+      <tbody>
+        {% for item in page_obj %}
+        <tr>
+          <td><div class="fw-semibold">{{ item.display_name }}</div><div class="small" style="color:#8b93b5">{{ item.email }}{% if item.is_staff %} · staff{% endif %}</div></td>
+          <td>{{ item.workspace_count }}</td>
+          <td>{% if item.is_active %}<span class="zv-status connected">Faol</span>{% else %}<span class="zv-status disabled">Bloklangan</span>{% endif %}</td>
+          <td class="small" style="color:#8b93b5">{{ item.date_joined|date:"d.m.Y" }}</td>
+          <td class="text-end">
+            {% if item.pk != user.pk %}
+            <form method="post" action="{% url 'platform_admin:toggle_user' item.pk %}" data-confirm="Foydalanuvchi holati o'zgartirilsinmi?">
+              {% csrf_token %}
+              <button class="btn btn-sm {% if item.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">{% if item.is_active %}Bloklash{% else %}Faollashtirish{% endif %}</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="text-muted small">Topilmadi.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

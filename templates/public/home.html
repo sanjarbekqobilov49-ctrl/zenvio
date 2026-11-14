@@ -1,0 +1,156 @@
+{% extends "public/base_public.html" %}
+{% block title %}Zenvio — AI bilan mijozlar bilan aloqa{% endblock %}
+{% block content %}
+<section class="zv-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="zv-pill mb-3"><i class="bi bi-stars text-primary"></i> Instagram va Telegram uchun AI yordamchi</span>
+        <h1>Mijozlar bilan aloqani <span style="color: var(--zv-primary)">AI</span> bilan avtomatlashtiring</h1>
+        <p class="lead mt-3">Zenvio biznesingiz mahsulotlari va qoidalariga asoslanib mijozlarga javob beradi, suhbatlarni operatorga uzatadi, buyurtmalarni boshqaradi va har bir sarfni nazorat qiladi.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a href="{% url 'accounts:register' %}" class="btn zv-btn-primary btn-lg">Bepul sinab ko'rish</a>
+          <a href="{% url 'public:pricing' %}" class="btn zv-btn-ghost btn-lg">Tariflarni ko'rish</a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 text-muted small">
+          <span><i class="bi bi-check2-circle text-success me-1"></i> 14 kunlik sinov</span>
+          <span><i class="bi bi-check2-circle text-success me-1"></i> Karta talab qilinmaydi</span>
+          <span><i class="bi bi-check2-circle text-success me-1"></i> O'zbekcha va ruscha</span>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="zv-card p-3">
+          <div class="d-flex align-items-center gap-2 px-2 py-1 border-bottom">
+            <span class="zv-avatar">M</span>
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">Madina — yangi mijoz</div>
+              <div class="text-muted" style="font-size:.75rem">Instagram Direct</div>
+            </div>
+            <span class="zv-status open">AI faol</span>
+          </div>
+          <div class="p-3">
+            <div class="zv-bubble in">Salom, krossovka narxi qancha?</div>
+            <div class="zv-bubble out">Assalomu alaykum! Runner Pro narxi 450 000 so'm. Yetkazib berish Toshkent bo'ylab 25 000 so'm.</div>
+            <div class="zv-bubble in">Qora rang 42 o'lcham bormi?</div>
+            <div class="zv-bubble out">Ha, mavjud. Buyurtma qilishni xohlaysizmi? Operatorimiz tasdiqlaydi.</div>
+            <div class="d-flex align-items-center gap-2 mt-2 text-muted" style="font-size:.72rem">
+              <span class="zv-status success">Bilimlar bazasidan javob</span>
+              <span>sarflandi: 1 AI javobi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="zv-section">
+  <div class="container">
+    <div class="zv-section-title">
+      <h2>Bitta platformada butun mijozlar oqimi</h2>
+      <p>Sayt, inbox, AI, CRM, buyurtmalar, tariflar va superadmin panel — hammasi bir tizimda.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="zv-feature zv-card-flat">
+          <span class="zv-icon mb-3"><i class="bi bi-chat-dots"></i></span>
+          <h5>AI mijozlar bilan aloqa</h5>
+          <p class="text-muted small mb-0">Instagram va Telegram xabarlariga biznes ma'lumotlari asosida tez javob.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="zv-feature zv-card-flat">
+          <span class="zv-icon mb-3"><i class="bi bi-diagram-3"></i></span>
+          <h5>Biznesga mos AI</h5>
+          <p class="text-muted small mb-0">Mahsulotlar, narxlar, yetkazib berish va qaytarish qoidalari bazaga kiritiladi.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="zv-feature zv-card-flat">
+          <span class="zv-icon mb-3"><i class="bi bi-bar-chart"></i></span>
+          <h5>CRM va statistika</h5>
+          <p class="text-muted small mb-0">Suhbatlar, mijozlar, buyurtmalar va AI sarfi bo'yicha haqiqiy ko'rsatkichlar.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="zv-feature zv-card-flat">
+          <span class="zv-icon mb-3"><i class="bi bi-credit-card-2-front"></i></span>
+          <h5>Oylik obuna</h5>
+          <p class="text-muted small mb-0">Tariflar, limitlar, to'lovlar va obunani yangilash jarayoni.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="zv-section" style="background:#fff;border-block:1px solid var(--zv-line)">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <h2>AI har bir javobni tekshiradi</h2>
+        <p class="text-muted">Narx yoki mavjudlik noma'lum bo'lsa, AI taxmin qilmaydi. Ishonchsiz savol operatorga uzatiladi va mijozga aniq javob beriladi.</p>
+        <ul class="list-unstyled d-grid gap-2 mt-4">
+          <li><i class="bi bi-check2 text-success me-2"></i>Bilimlar bazasidan kontekst olish</li>
+          <li><i class="bi bi-check2 text-success me-2"></i>Takroriy webhook va xabarlarning oldini olish</li>
+          <li><i class="bi bi-check2 text-success me-2"></i>Operator suhbatni olganda AI to'xtaydi</li>
+          <li><i class="bi bi-check2 text-success me-2"></i>Har bir AI so'rovi uchun token va xarajat hisobi</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <div class="zv-card zv-card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">Suhbat holati</h6>
+            <span class="zv-status pending">Operatorga topshirilgan</span>
+          </div>
+          <div class="zv-bubble in">Bu mahsulot uchun chegirma bor mi?</div>
+          <div class="zv-bubble out">Bu savolga aniq javob berish uchun ma'lumotni tekshirishim kerak. Mutaxassisimiz tez orada bog'lanadi.</div>
+          <div class="zv-note"><i class="bi bi-lock me-1"></i> Ichki izoh: AI ishonchi past, menejerga biriktirildi.</div>
+          <div class="d-flex gap-2 mt-3">
+            <span class="zv-status success">AI javobi yuborildi</span>
+            <span class="zv-status human">Operator rejimi</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="zv-section">
+  <div class="container">
+    <div class="zv-section-title">
+      <h2>Oddiy va shaffof tariflar</h2>
+      <p>Boshlang'ich narxlar. Yakuniy tariflar real foydalanish va AI xarajatlariga qarab belgilanadi.</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for plan in plans|slice:":4" %}
+      <div class="col-md-6 col-lg-3">
+        <div class="zv-card zv-plan p-4 {% if plan.slug == 'pro' %}popular{% endif %}">
+          {% if plan.slug == 'pro' %}<span class="badge-popular">Tavsiya</span>{% endif %}
+          <h5>{{ plan.name }}</h5>
+          <div class="zv-price">{{ plan.price_monthly_display }}</div>
+          <div class="text-muted small mb-3">{% if plan.price_monthly %}oyiga{% else %}sinov uchun{% endif %}</div>
+          <ul class="list-unstyled small d-grid gap-2">
+            {% for feature in plan.features %}
+            <li><i class="bi bi-check-lg zv-check"></i>{{ feature }}</li>
+            {% endfor %}
+          </ul>
+          <a href="{% url 'accounts:register' %}" class="btn {% if plan.slug == 'pro' %}zv-btn-primary{% else %}zv-btn-ghost{% endif %} w-100 mt-2">Boshlash</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted">Tariflar hali kiritilmagan. Administrator <span class="zv-kbd">python manage.py seed_plans</span> buyrug'ini ishga tushirishi kerak.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="zv-section pt-0">
+  <div class="container">
+    <div class="zv-card p-4 p-lg-5 text-center" style="background:linear-gradient(135deg,#1b1e33,#2b2360);color:#fff;border:0">
+      <h2 class="text-white">Birinchi mijozlaringizni AI bilan kutib oling</h2>
+      <p class="mb-4" style="color:#c7c9e2">Ro'yxatdan o'ting, ish maydoni yarating va Telegram botni ulang. Boshlash uchun karta kerak emas.</p>
+      <a href="{% url 'accounts:register' %}" class="btn zv-btn-primary btn-lg">Bepul boshlash</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

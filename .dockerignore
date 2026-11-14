@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+*.sqlite3
+__pycache__
+*.py[cod]
+.venv
+venv
+staticfiles
+media
+_smoke.py
+.pytest_cache
+.coverage

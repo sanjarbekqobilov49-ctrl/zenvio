@@ -1,0 +1,124 @@
+{% extends "app/base_app.html" %}
+{% block title %}Jamoa — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Jamoa{% endblock %}
+{% block page_sub %}Xodimlar va rollar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Jamoa</h1>
+    <p class="zv-page-sub">Ruxsatlar rolga qarab cheklanadi. Biznes egasi jamoadan chiqarilmaydi.</p>
+  </div>
+  <button class="btn zv-btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#inviteModal"><i class="bi bi-person-plus me-1"></i> Xodim taklif qilish</button>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Xodimlar ({{ memberships|length }})</h5>
+        <div class="table-responsive">
+          <table class="table zv-table align-middle">
+            <thead><tr><th>Xodim</th><th>Rol</th><th>Qo'shilgan</th><th></th></tr></thead>
+            <tbody>
+              {% for membership in memberships %}
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="zv-avatar">{{ membership.user.display_name|slice:":1"|upper }}</span>
+                    <div>
+                      <div class="fw-semibold">{{ membership.user.display_name }}</div>
+                      <div class="text-muted small">{{ membership.user.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  {% if membership.role == 'owner' %}
+                  <span class="zv-status active">Biznes egasi</span>
+                  {% else %}
+                  <form method="post" action="{% url 'workspaces:change_role' membership.pk %}" class="d-flex gap-1">
+                    {% csrf_token %}
+                    <select name="role" class="form-select form-select-sm" style="width:auto" aria-label="Rol">
+                      {% for value, label in membership.Role.choices %}
+                        {% if value != 'owner' %}
+                        <option value="{{ value }}" {% if membership.role == value %}selected{% endif %}>{{ label }}</option>
+                        {% endif %}
+                      {% endfor %}
+                    </select>
+                    <button class="btn btn-sm zv-btn-ghost" type="submit">Saqlash</button>
+                  </form>
+                  {% endif %}
+                </td>
+                <td class="text-muted small">{{ membership.created_at|date:"d.m.Y" }}</td>
+                <td class="text-end">
+                  {% if membership.role != 'owner' %}
+                  <form method="post" action="{% url 'workspaces:remove_member' membership.pk %}" data-confirm="Bu xodimni jamoadan chiqarishni tasdiqlaysizmi?">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Chiqarish"><i class="bi bi-person-dash"></i></button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h5>Kutilayotgan takliflar</h5>
+        {% if invitations %}
+        <div class="d-grid gap-2 mt-2">
+          {% for invitation in invitations %}
+          <div class="border-bottom pb-2">
+            <div class="small fw-semibold">{{ invitation.email }}</div>
+            <div class="text-muted small">{{ invitation.get_role_display }} · {{ invitation.expires_at|date:"d.m.Y" }} gacha</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-muted small mt-2">Kutilayotgan taklif yo'q.</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="zv-card zv-card-body">
+      <h6>Rollar haqida</h6>
+      <ul class="small text-muted mb-0 ps-3">
+        <li><strong>Biznes egasi</strong> — barcha huquqlar.</li>
+        <li><strong>Administrator</strong> — jamoa, kanallar, billing.</li>
+        <li><strong>Menejer</strong> — katalog, bilim, AI sozlamalari.</li>
+        <li><strong>Operator</strong> — suhbatlarga javob berish.</li>
+        <li><strong>Kuzatuvchi</strong> — faqat ko'rish.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="inviteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'workspaces:invite' %}">
+        {% csrf_token %}
+        <div class="modal-header"><h5 class="modal-title">Xodim taklif qilish</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button></div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="{{ invite_form.email.id_for_label }}">Pochta</label>
+            {{ invite_form.email }}
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="{{ invite_form.role.id_for_label }}">Rol</label>
+            {{ invite_form.role }}
+          </div>
+          <div class="zv-callout info small">Havola 7 kun amal qiladi. Xodim avval Zenvio hisobiga kirishi kerak.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn zv-btn-ghost btn-sm" data-bs-dismiss="modal">Bekor qilish</button>
+          <button type="submit" class="btn zv-btn-primary btn-sm">Taklif yuborish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

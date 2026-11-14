@@ -1,0 +1,93 @@
+{% extends "app/base_app.html" %}
+{% load humanize %}
+{% block title %}Inbox — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Inbox{% endblock %}
+{% block page_sub %}Barcha kanallardan kelgan suhbatlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Inbox</h1>
+    <p class="zv-page-sub">{{ counts.all }} suhbat · {{ counts.pending }} javob kutilmoqda</p>
+  </div>
+  <a href="{% url 'orders:create' %}" class="btn zv-btn-ghost btn-sm"><i class="bi bi-bag-plus me-1"></i> Buyurtma yaratish</a>
+</div>
+
+<ul class="nav zv-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {% if not filters.status %}active{% endif %}" href="{% url 'inbox:list' %}">Barchasi <span class="text-muted small">{{ counts.all }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {% if filters.status == 'open' %}active{% endif %}" href="{% url 'inbox:list' %}?status=open">Ochiq <span class="text-muted small">{{ counts.open }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {% if filters.status == 'pending' %}active{% endif %}" href="{% url 'inbox:list' %}?status=pending">Kutilmoqda <span class="text-muted small">{{ counts.pending }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {% if filters.status == 'closed' %}active{% endif %}" href="{% url 'inbox:list' %}?status=closed">Yopilgan <span class="text-muted small">{{ counts.closed }}</span></a></li>
+</ul>
+
+<div class="zv-card mb-3">
+  <div class="zv-card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      {% if filters.status %}<input type="hidden" name="status" value="{{ filters.status }}">{% endif %}
+      <div class="col-md-4">
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="Mijoz, username yoki xabar matni" aria-label="Qidirish">
+      </div>
+      <div class="col-md-2">
+        <select name="channel" aria-label="Kanal">
+          <option value="">Barcha kanallar</option>
+          {% for channel in channels %}
+          <option value="{{ channel.pk }}" {% if filters.channel == channel.pk|stringformat:"s" %}selected{% endif %}>{{ channel.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="operator" aria-label="Operator">
+          <option value="">Barcha operatorlar</option>
+          <option value="me" {% if filters.operator == 'me' %}selected{% endif %}>Mening suhbatlarim</option>
+          <option value="unassigned" {% if filters.operator == 'unassigned' %}selected{% endif %}>Biriktirilmagan</option>
+          {% for membership in members %}
+          <option value="{{ membership.user_id }}" {% if filters.operator == membership.user_id|stringformat:"s" %}selected{% endif %}>{{ membership.user.display_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="tag" value="{{ filters.tag }}" placeholder="Teg" aria-label="Teg">
+      </div>
+      <div class="col-md-1 d-grid"><button class="btn zv-btn-primary" type="submit"><i class="bi bi-search"></i></button></div>
+    </form>
+  </div>
+</div>
+
+<div class="zv-card" id="inbox-live" data-inbox-poll>
+  {% if conversations %}
+  <div class="list-group list-group-flush">
+    {% for conversation in conversations %}
+    <a href="{{ conversation.get_absolute_url }}" class="list-group-item list-group-item-action d-flex gap-3 align-items-start py-3">
+      <span class="zv-icon" style="width:40px;height:40px;flex:0 0 auto">
+        <i class="bi {% if conversation.channel.kind == 'telegram' %}bi-telegram{% else %}bi-instagram{% endif %}"></i>
+      </span>
+      <div class="flex-grow-1 min-w-0">
+        <div class="d-flex justify-content-between gap-2">
+          <div class="fw-semibold text-truncate">{{ conversation.contact.display_name|default:"Mijoz" }}{% if conversation.contact.username %} <span class="text-muted small fw-normal">@{{ conversation.contact.username }}</span>{% endif %}</div>
+          <div class="text-muted small text-nowrap">{{ conversation.last_message_at|default:conversation.created_at|naturaltime }}</div>
+        </div>
+        <div class="text-muted small text-truncate">
+          {% with last=conversation.last_message %}
+            {% if last %}{% if last.author_type == 'ai' %}AI: {% elif last.author_type == 'operator' %}Operator: {% endif %}{{ last.body|default:"[media]"|truncatechars:90 }}{% else %}Xabar yo'q{% endif %}
+          {% endwith %}
+        </div>
+        <div class="d-flex gap-1 mt-1 flex-wrap">
+          <span class="zv-status {{ conversation.status }}">{{ conversation.get_status_display }}</span>
+          {% if conversation.ai_mode == 'auto' %}<span class="zv-status connected">AI</span>{% else %}<span class="zv-status human">Operator</span>{% endif %}
+          {% if conversation.assigned_to %}<span class="zv-status muted">{{ conversation.assigned_to.display_name }}</span>{% endif %}
+          {% for tag in conversation.tags %}<span class="zv-status muted">#{{ tag }}</span>{% endfor %}
+        </div>
+      </div>
+      {% if conversation.unread_count %}<span class="badge rounded-pill bg-danger">{{ conversation.unread_count }}</span>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="zv-empty">
+    <span class="zv-icon mx-auto"><i class="bi bi-chat-square-dots"></i></span>
+    <div>Suhbat topilmadi. Filtrlarni o'zgartiring yoki kanal ulang.</div>
+    <a href="{% url 'channels:integrations' %}" class="btn zv-btn-primary btn-sm mt-3">Kanallar</a>
+  </div>
+  {% endif %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

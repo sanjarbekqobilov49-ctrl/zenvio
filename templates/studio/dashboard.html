@@ -1,0 +1,86 @@
+{% extends "studio/base_studio.html" %}
+{% block title %}Superadmin — Zenvio{% endblock %}
+{% block page_title %}Platforma dashboard{% endblock %}
+{% block page_sub %}Global ko'rsatkichlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Platforma holati</h1>
+    <p class="zv-page-sub">Barcha ish maydonlari bo'yicha yig'ma ma'lumot.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'platform_admin:plans' %}" class="btn zv-btn-ghost btn-sm">Tariflar</a>
+    <a href="{% url 'platform_admin:audit' %}" class="btn zv-btn-primary btn-sm">Audit</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="zv-card zv-metric"><div class="label">Foydalanuvchilar</div><div class="value">{{ users_count }}</div><div class="hint">+{{ new_users_week }} oxirgi 7 kunda</div></div></div>
+  <div class="col-6 col-xl-3"><div class="zv-card zv-metric"><div class="label">Ish maydonlari</div><div class="value">{{ workspaces_count }}</div><div class="hint">{{ active_subs }} faol obuna</div></div></div>
+  <div class="col-6 col-xl-3"><div class="zv-card zv-metric"><div class="label">Daromad (oy)</div><div class="value" style="font-size:1.35rem">{{ revenue|floatformat:0 }}</div><div class="hint">Muvaffaqiyatli to'lovlar</div></div></div>
+  <div class="col-6 col-xl-3"><div class="zv-card zv-metric"><div class="label">AI xarajati (oy)</div><div class="value" style="font-size:1.35rem">{{ ai_cost|floatformat:2 }}</div><div class="hint">{{ channels_connected }} ulangan kanal</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">So'nggi to'lovlar</h5>
+          <a href="{% url 'platform_admin:payments' %}" class="small">Barchasi</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table zv-table align-middle mb-0">
+            <thead><tr><th>Ish maydoni</th><th>Summa</th><th>Holat</th><th>Sana</th></tr></thead>
+            <tbody>
+              {% for payment in recent_payments %}
+              <tr>
+                <td class="small">{{ payment.workspace.name }}</td>
+                <td>{{ payment.amount|floatformat:0 }} {{ payment.currency }}</td>
+                <td><span class="zv-status {{ payment.status }}">{{ payment.get_status_display }}</span></td>
+                <td class="small text-muted">{{ payment.created_at|date:"d.m H:i" }}</td>
+              </tr>
+              {% empty %}<tr><td colspan="4" class="text-muted small">To'lovlar yo'q.</td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-2">So'nggi audit yozuvlari</h5>
+        {% for event in recent_events %}
+        <div class="d-flex justify-content-between gap-2 border-bottom py-2">
+          <div>
+            <div class="small fw-semibold">{{ event.action }}</div>
+            <div style="font-size:.75rem;color:#8b93b5">{{ event.workspace.name|default:"Platforma" }}{% if event.actor %} · {{ event.actor.email }}{% endif %}{% if event.message %} · {{ event.message|truncatechars:60 }}{% endif %}</div>
+          </div>
+          <div class="small" style="color:#8b93b5">{{ event.created_at|date:"d.m H:i" }}</div>
+        </div>
+        {% empty %}<div class="text-muted small">Yozuvlar yo'q.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body mb-3">
+      <h6>Diqqat talab qiladi</h6>
+      <div class="d-grid gap-2 small mt-2">
+        <div class="d-flex justify-content-between"><span style="color:#8b93b5">Webhook xatolari</span><span class="fw-semibold">{{ webhook_errors }}</span></div>
+        <div class="d-flex justify-content-between"><span style="color:#8b93b5">Navbatdagi vazifalar</span><span class="fw-semibold">{{ pending_tasks }}</span></div>
+        <div class="d-flex justify-content-between"><span style="color:#8b93b5">Xatolikli kanallar</span><span class="fw-semibold">{{ slow_channels|length }}</span></div>
+      </div>
+    </div>
+    <div class="zv-card zv-card-body">
+      <h6>Xatolikli kanallar</h6>
+      {% for channel in slow_channels %}
+      <div class="border-bottom py-2">
+        <div class="small fw-semibold">{{ channel.name }}</div>
+        <div style="font-size:.75rem;color:#8b93b5">{{ channel.workspace.name }} · {{ channel.last_error|truncatechars:70 }}</div>
+      </div>
+      {% empty %}<div class="text-muted small mt-2">Xatolik yo'q.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

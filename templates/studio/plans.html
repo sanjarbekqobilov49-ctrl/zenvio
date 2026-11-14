@@ -1,0 +1,24 @@
+{% extends "studio/base_studio.html" %}
+{% block title %}Tariflar — Superadmin{% endblock %}
+{% block page_title %}Tariflar{% endblock %}
+{% block page_sub %}Narx va limitlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="zv-page-title">Tariflar</h1><p class="zv-page-sub">Limitlar backend tomonda qo'llanadi.</p></div>
+  <a href="{% url 'platform_admin:plan_create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Tarif</a>
+</div>
+<div class="row g-3">
+  {% for plan in plans %}
+  <div class="col-md-6 col-xl-3">
+    <div class="zv-card zv-card-body h-100">
+      <div class="d-flex justify-content-between"><h6>{{ plan.name }}</h6>{% if plan.is_active %}<span class="zv-status connected">Faol</span>{% else %}<span class="zv-status disabled">Off</span>{% endif %}</div>
+      <div class="zv-price my-2" style="font-size:1.5rem">{{ plan.price_monthly_display }}</div>
+      <div class="small" style="color:#8b93b5">{{ plan.max_channels }} kanal · {{ plan.max_staff }} xodim · {{ plan.monthly_ai_replies }} AI</div>
+      <div class="small" style="color:#8b93b5">{{ plan.max_contacts }} kontakt · {{ plan.max_knowledge_docs }} hujjat</div>
+      <div class="small mt-2" style="color:#8b93b5">Yillik: {{ plan.price_yearly|floatformat:0 }} {{ plan.currency }}</div>
+      <a href="{% url 'platform_admin:plan_edit' plan.pk %}" class="btn zv-btn-ghost btn-sm w-100 mt-3">Tahrirlash</a>
+    </div>
+  </div>
+  {% empty %}<div class="col-12"><div class="zv-card zv-empty">Tariflar yo'q. <code>seed_plans</code> buyrug'ini ishga tushiring.</div></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Ro'yxatdan o'tish — Zenvio{% endblock %}
+{% block body %}
+<div class="zv-auth">
+  <div class="zv-auth-card" style="max-width: 560px">
+    <div class="text-center mb-4">
+      <a class="zv-brand justify-content-center" href="{% url 'public:home' %}"><span class="zv-logo">Z</span> Zenvio</a>
+      <h1 class="mt-3">Bepul boshlash</h1>
+      <p class="text-muted small mb-0">Hisob va birinchi ish maydoningizni yarating.</p>
+    </div>
+    {% include "partials/messages.html" %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="zv-callout danger mb-3">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+          {{ form.full_name }}
+          {% for error in form.full_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% for error in form.phone.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.workspace_name.id_for_label }}">{{ form.workspace_name.label }}</label>
+          {{ form.workspace_name }}
+          <div class="form-text">Bu nom inbox, hisobot va AI javoblarida ko'rinadi.</div>
+          {% for error in form.workspace_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.password1.id_for_label }}">Parol</label>
+          {{ form.password1 }}
+          {% for error in form.password1.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.password2.id_for_label }}">Parolni tasdiqlash</label>
+          {{ form.password2 }}
+          {% for error in form.password2.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      </div>
+      <div class="zv-callout info small mt-3">Parol kamida 8 belgidan iborat bo'lishi va juda oddiy bo'lmasligi kerak.</div>
+      <button class="btn zv-btn-primary w-100 mt-3" type="submit">Hisob yaratish</button>
+    </form>
+    <div class="text-center small text-muted mt-3">Hisobingiz bormi? <a href="{% url 'accounts:login' %}">Kirish</a></div>
+  </div>
+</div>
+{% endblock %}

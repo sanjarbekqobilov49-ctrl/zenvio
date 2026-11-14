@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="zv-shell">
+  <aside class="zv-sidebar">
+    <a class="zv-brand" href="{% url 'app:dashboard' %}"><span class="zv-logo">Z</span> Zenvio</a>
+    <nav class="flex-grow-1">
+      <div class="zv-nav-label">Asosiy</div>
+      <a class="zv-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'app:dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'inbox' %}active{% endif %}" href="{% url 'inbox:list' %}"><i class="bi bi-inbox"></i> Inbox</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'contacts' %}active{% endif %}" href="{% url 'contacts:list' %}"><i class="bi bi-people"></i> Kontaktlar</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'orders' %}active{% endif %}" href="{% url 'orders:list' %}"><i class="bi bi-bag-check"></i> Buyurtmalar</a>
+
+      <div class="zv-nav-label">AI va bilim</div>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'catalog' %}active{% endif %}" href="{% url 'catalog:list' %}"><i class="bi bi-box-seam"></i> Mahsulotlar</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'knowledge' %}active{% endif %}" href="{% url 'knowledge:list' %}"><i class="bi bi-journal-text"></i> Bilimlar bazasi</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'ai' %}active{% endif %}" href="{% url 'ai:settings' %}"><i class="bi bi-robot"></i> AI sozlamalari</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'automation' %}active{% endif %}" href="{% url 'automation:list' %}"><i class="bi bi-lightning-charge"></i> Avtomatlashtirish</a>
+
+      <div class="zv-nav-label">Boshqaruv</div>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'channels' %}active{% endif %}" href="{% url 'channels:integrations' %}"><i class="bi bi-plug"></i> Integratsiyalar</a>
+      <a class="zv-nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'app:reports' %}"><i class="bi bi-graph-up"></i> Hisobotlar</a>
+      <a class="zv-nav-link {% if request.resolver_match.namespace == 'billing' %}active{% endif %}" href="{% url 'billing:overview' %}"><i class="bi bi-credit-card"></i> Obuna</a>
+      <a class="zv-nav-link {% if request.resolver_match.url_name == 'team' %}active{% endif %}" href="{% url 'workspaces:team' %}"><i class="bi bi-person-gear"></i> Jamoa</a>
+      <a class="zv-nav-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %}" href="{% url 'workspaces:settings' %}"><i class="bi bi-sliders"></i> Sozlamalar</a>
+    </nav>
+    <div class="border-top pt-2 mt-2">
+      {% if is_platform_admin %}
+      <a class="zv-nav-link" href="{% url 'platform_admin:dashboard' %}"><i class="bi bi-shield-lock"></i> Superadmin</a>
+      {% endif %}
+      <a class="zv-nav-link" href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle"></i> Profil</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="zv-nav-link border-0 bg-transparent w-100 text-start" type="submit"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+      </form>
+    </div>
+  </aside>
+  <div class="zv-main">
+    <header class="zv-topbar">
+      <button class="btn btn-sm btn-light d-lg-none" data-sidebar-toggle type="button" aria-label="Menyu"><i class="bi bi-list"></i></button>
+
+      <div class="d-none d-md-block">
+        <div class="fw-semibold">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="text-muted" style="font-size:.75rem">{% block page_sub %}{% endblock %}</div>
+      </div>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button class="btn btn-sm zv-btn-ghost dropdown-toggle" data-bs-toggle="dropdown" type="button">
+            <span class="zv-avatar me-1" style="width:24px;height:24px;font-size:.65rem">{{ current_workspace.name|slice:":1"|upper }}</span>
+            {{ current_workspace.name|truncatechars:22 }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% for membership in user_workspaces %}
+            <li>
+              <form method="post" action="{% url 'app:switch_workspace' membership.workspace_id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button class="dropdown-item {% if current_workspace.id == membership.workspace_id %}active{% endif %}" type="submit">
+                  {{ membership.workspace.name }} <span class="text-muted small">· {{ membership.get_role_display }}</span>
+                </button>
+              </form>
+            </li>
+            {% endfor %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'workspaces:onboarding' %}"><i class="bi bi-plus-lg me-1"></i> Yangi ish maydoni</a></li>
+          </ul>
+        </div>
+        <a class="btn btn-sm btn-light position-relative" href="{% url 'notifications:list' %}" aria-label="Bildirishnomalar">
+          <i class="bi bi-bell"></i>
+          {% if unread_notifications %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notifications }}</span>{% endif %}
+        </a>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-light dropdown-toggle" data-bs-toggle="dropdown" type="button" aria-label="Profil">
+            <i class="bi bi-person-circle"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text small text-muted">{{ user.email }}</span></li>
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">Profil</a></li>
+            <li><a class="dropdown-item" href="{% url 'workspaces:settings' %}">Ish maydoni</a></li>
+            {% if is_platform_admin %}<li><a class="dropdown-item" href="{% url 'platform_admin:dashboard' %}">Superadmin</a></li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="zv-content">
+      {% include "partials/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

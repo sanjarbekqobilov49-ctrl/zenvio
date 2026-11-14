@@ -1,0 +1,45 @@
+{% extends "app/base_app.html" %}
+{% block title %}Bildirishnomalar — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Bildirishnomalar{% endblock %}
+{% block page_sub %}Muhim hodisalar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Bildirishnomalar</h1>
+    <p class="zv-page-sub">Limit, to'lov va tizim hodisalari.</p>
+  </div>
+  <form method="post" action="{% url 'notifications:mark_all_read' %}">
+    {% csrf_token %}
+    <button class="btn zv-btn-ghost btn-sm" type="submit"><i class="bi bi-check2-all me-1"></i> Barchasini o'qilgan qilish</button>
+  </form>
+</div>
+
+<div class="zv-card">
+  {% if notifications %}
+  <div class="list-group list-group-flush">
+    {% for notification in notifications %}
+    <div class="list-group-item d-flex gap-3 align-items-start py-3 {% if not notification.is_read %}bg-light{% endif %}">
+      <span class="zv-icon" style="width:36px;height:36px;flex:0 0 auto">
+        <i class="bi {% if notification.kind == 'success' %}bi-check-circle{% elif notification.kind == 'warning' %}bi-exclamation-triangle{% elif notification.kind == 'danger' %}bi-x-octagon{% else %}bi-info-circle{% endif %}"></i>
+      </span>
+      <div class="flex-grow-1">
+        <div class="d-flex justify-content-between gap-2">
+          <div class="fw-semibold">{{ notification.title }}</div>
+          <div class="text-muted small text-nowrap">{{ notification.created_at|date:"d.m H:i" }}</div>
+        </div>
+        <div class="text-muted small">{{ notification.body }}</div>
+      </div>
+      {% if not notification.is_read %}
+      <form method="post" action="{% url 'notifications:mark_read' notification.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-sm zv-btn-ghost" type="submit" title="O'qilgan"><i class="bi bi-check2"></i></button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="zv-empty"><span class="zv-icon mx-auto"><i class="bi bi-bell"></i></span><div>Bildirishnomalar yo'q.</div></div>
+  {% endif %}
+</div>
+{% endblock %}

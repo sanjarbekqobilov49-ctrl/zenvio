@@ -1,0 +1,28 @@
+{% extends "studio/base_studio.html" %}
+{% block title %}Buyurtmalar — Superadmin{% endblock %}
+{% block page_title %}Buyurtmalar{% endblock %}
+{% block page_sub %}{{ page_obj.paginator.count }} buyurtma{% endblock %}
+{% block content %}
+<div class="mb-3"><h1 class="zv-page-title">Platforma buyurtmalari</h1><p class="zv-page-sub">Faqat ko'rish. Buyurtma tafsilotlari ish maydonida boshqariladi.</p></div>
+<div class="zv-card">
+  <div class="table-responsive">
+    <table class="table zv-table align-middle mb-0">
+      <thead><tr><th>Raqam</th><th>Ish maydoni</th><th>Mijoz</th><th>Summa</th><th>Holat</th><th>To'lov</th><th>Sana</th></tr></thead>
+      <tbody>
+        {% for order in page_obj %}
+        <tr>
+          <td class="small fw-semibold">#{{ order.number }}</td>
+          <td class="small">{{ order.workspace.name }}</td>
+          <td class="small">{{ order.contact.display_name|default:"—" }}</td>
+          <td>{{ order.total|floatformat:0 }} {{ order.currency }}</td>
+          <td><span class="zv-status {{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td><span class="zv-status {{ order.payment_status }}">{{ order.get_payment_status_display }}</span></td>
+          <td class="small" style="color:#8b93b5">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="text-muted small">Buyurtmalar yo'q.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

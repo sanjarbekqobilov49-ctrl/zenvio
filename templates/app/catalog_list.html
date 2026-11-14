@@ -1,0 +1,70 @@
+{% extends "app/base_app.html" %}
+{% block title %}Mahsulotlar — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Mahsulotlar{% endblock %}
+{% block page_sub %}Katalog va narxlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Mahsulotlar</h1>
+    <p class="zv-page-sub">AI faqat shu yerdagi narx va mavjudlikka tayanadi. Narx bo'sh bo'lsa taxmin qilmaydi.</p>
+  </div>
+  {% if current_membership.is_manager %}
+  {% if current_membership.is_manager %}
+  <a href="{% url 'catalog:create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Mahsulot</a>
+  {% endif %}
+  {% endif %}
+</div>
+
+<div class="zv-card mb-3">
+  <div class="zv-card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5"><input type="search" name="q" value="{{ q }}" placeholder="Nom, kod yoki tavsif" aria-label="Qidirish"></div>
+      <div class="col-md-4">
+        <select name="category" aria-label="Kategoriya">
+          <option value="">Barcha kategoriyalar</option>
+          {% for item in categories %}<option value="{{ item }}" {% if category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-grid"><button class="btn zv-btn-primary" type="submit">Filtrlash</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for product in products %}
+  <div class="col-md-6 col-xl-4">
+    <div class="zv-card h-100">
+      <div class="zv-card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <h6 class="mb-1">{{ product.name }}</h6>
+            <div class="text-muted small">{{ product.category|default:"Kategoriyasiz" }}{% if product.sku %} · {{ product.sku }}{% endif %}</div>
+          </div>
+          <span class="zv-status {% if product.is_available %}connected{% else %}disabled{% endif %}">{% if product.is_available %}Mavjud{% else %}Mavjud emas{% endif %}</span>
+        </div>
+        <div class="zv-price my-2" style="font-size:1.3rem">{% if product.price is not None %}{{ product.price|floatformat:0 }} {{ product.currency }}{% else %}<span class="text-muted small">Narx kiritilmagan</span>{% endif %}</div>
+        <p class="text-muted small">{{ product.description|default:"Tavsif yo'q."|truncatechars:120 }}</p>
+        {% if current_membership.is_manager %}
+        <div class="d-flex gap-2 mt-3">
+          <a href="{% url 'catalog:edit' product.pk %}" class="btn zv-btn-ghost btn-sm flex-grow-1">Tahrirlash</a>
+          <form method="post" action="{% url 'catalog:toggle' product.pk %}">{% csrf_token %}<button class="btn btn-sm btn-light" type="submit" title="Holatni almashtirish"><i class="bi bi-arrow-repeat"></i></button></form>
+          {% if current_membership.role == 'owner' or current_membership.role == 'admin' %}
+          <form method="post" action="{% url 'catalog:delete' product.pk %}" data-confirm="Mahsulot o'chirilsinmi?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit" title="O'chirish"><i class="bi bi-trash"></i></button></form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="zv-card zv-empty">
+      <span class="zv-icon mx-auto"><i class="bi bi-box-seam"></i></span>
+      <div>Katalog bo'sh. Birinchi mahsulotni qo'shing.</div>
+      {% if current_membership.is_manager %}<a href="{% url 'catalog:create' %}" class="btn zv-btn-primary btn-sm mt-3">Mahsulot qo'shish</a>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

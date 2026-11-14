@@ -1,0 +1,33 @@
+{% extends "studio/base_studio.html" %}
+{% block title %}Audit — Superadmin{% endblock %}
+{% block page_title %}Audit jurnali{% endblock %}
+{% block page_sub %}{{ page_obj.paginator.count }} yozuv{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><h1 class="zv-page-title">Audit jurnali</h1><p class="zv-page-sub">Muhim amallar va xavfsizlik hodisalari.</p></div>
+  <form method="get" class="d-flex gap-2">
+    <input type="search" name="q" value="{{ q }}" placeholder="Amal yoki izoh" aria-label="Qidirish">
+    <button class="btn zv-btn-primary btn-sm" type="submit">Qidirish</button>
+  </form>
+</div>
+<div class="zv-card">
+  <div class="table-responsive">
+    <table class="table zv-table align-middle mb-0">
+      <thead><tr><th>Amal</th><th>Ish maydoni</th><th>Foydalanuvchi</th><th>Izoh</th><th>IP</th><th>Sana</th></tr></thead>
+      <tbody>
+        {% for log in page_obj %}
+        <tr>
+          <td class="small fw-semibold">{{ log.action }}{% if not log.success %} <span class="zv-status failed">xato</span>{% endif %}</td>
+          <td class="small">{{ log.workspace.name|default:"—" }}</td>
+          <td class="small">{{ log.actor.email|default:"—" }}</td>
+          <td class="small" style="color:#8b93b5">{{ log.message|truncatechars:80|default:"—" }}</td>
+          <td class="small" style="color:#8b93b5">{{ log.ip_address|default:"—" }}</td>
+          <td class="small" style="color:#8b93b5">{{ log.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-muted small">Yozuvlar yo'q.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

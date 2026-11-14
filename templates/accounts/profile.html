@@ -1,0 +1,95 @@
+{% extends "app/base_app.html" %}
+{% block title %}Profil — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Profil{% endblock %}
+{% block page_sub %}Shaxsiy ma'lumotlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Profil</h1>
+    <p class="zv-page-sub">Pochta va ism hisobotlarda ko'rinadi.</p>
+  </div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="zv-callout danger mb-3">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-md-6">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          <button class="btn zv-btn-primary mt-4" type="submit">Saqlash</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body mb-3">
+      <div class="d-flex align-items-center gap-3">
+        <span class="zv-avatar" style="width:52px;height:52px;font-size:1.1rem">{{ user.display_name|slice:":1"|upper }}</span>
+        <div><div class="fw-semibold">{{ user.display_name }}</div><div class="text-muted small">{{ user.email }}</div></div>
+      </div>
+      <div class="small text-muted mt-3">Ro'yxatdan o'tgan: {{ user.date_joined|date:"d.m.Y" }}</div>
+      <div class="small text-muted">Rol: {{ current_membership.get_role_display }}</div>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        {% if user.email_verified %}<span class="badge text-bg-success">Pochta tasdiqlangan</span>{% else %}<span class="badge text-bg-warning">Pochta tasdiqlanmagan</span>{% endif %}
+        {% if user.phone_verified %}<span class="badge text-bg-success">Telefon tasdiqlangan</span>{% elif user.phone %}<span class="badge text-bg-warning">Telefon tasdiqlanmagan</span>{% endif %}
+      </div>
+      {% if not user.email_verified %}
+      <form method="post" action="{% url 'accounts:resend_email_verification' %}" class="mt-3">
+        {% csrf_token %}
+        <button class="btn zv-btn-ghost btn-sm w-100" type="submit">Tasdiqlash xatini yuborish</button>
+      </form>
+      {% endif %}
+      {% if not user.phone_verified %}
+        {% if user.phone %}
+        <form method="post" action="{% url 'accounts:send_phone_verification' %}" class="mt-3">
+          {% csrf_token %}
+          <button class="btn zv-btn-ghost btn-sm w-100" type="submit">SMS kod yuborish</button>
+        </form>
+        <form method="post" action="{% url 'accounts:confirm_phone_verification' %}" class="mt-2">
+          {% csrf_token %}
+          <label class="form-label small" for="phone-code">SMS kod</label>
+          <div class="input-group input-group-sm">
+            <input id="phone-code" class="form-control" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="123456">
+            <button class="btn zv-btn-primary" type="submit">Tasdiqlash</button>
+          </div>
+          <div class="form-text">Kod {{ phone_code_ttl_minutes }} daqiqa amal qiladi.</div>
+        </form>
+        {% else %}
+        <div class="small text-muted mt-3">Telefon raqamini kiriting va saqlang, so'ng tasdiqlang.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+    <div class="zv-card zv-card-body mb-3">
+      <h6>Xavfsizlik</h6>
+      <p class="small text-muted">Parolni almashtiring yoki faol sessiyalarni boshqaring.</p>
+      <a href="{% url 'accounts:password_change' %}" class="btn zv-btn-ghost btn-sm w-100 mb-2">Parolni almashtirish</a>
+      <a href="{% url 'accounts:sessions' %}" class="btn zv-btn-ghost btn-sm w-100">Faol sessiyalar</a>
+    </div>
+    <div class="zv-card zv-card-body">
+      <h6>Ma'lumotlar</h6>
+      <p class="small text-muted">Hisob ma'lumotlarini yuklab oling yoki hisobni butunlay o'chiring.</p>
+      <a href="{% url 'accounts:export_data' %}" class="btn zv-btn-ghost btn-sm w-100 mb-3">Ma'lumotlarni yuklab olish (JSON)</a>
+      <details>
+        <summary class="small text-danger">Hisobni o'chirish</summary>
+        <form method="post" action="{% url 'accounts:delete_account' %}" class="mt-2" onsubmit="return confirm('Hisob va barcha ish maydonlari butunlay o\'chiriladi. Davom etasizmi?');">
+          {% csrf_token %}
+          <label class="form-label small" for="delete-password">Parol</label>
+          <input id="delete-password" class="form-control form-control-sm mb-2" type="password" name="password" required autocomplete="current-password">
+          <label class="form-label small" for="delete-confirm">Tasdiqlash uchun <strong>DELETE</strong></label>
+          <input id="delete-confirm" class="form-control form-control-sm mb-2" type="text" name="confirm" required autocomplete="off">
+          <button class="btn zv-btn-danger btn-sm w-100" type="submit">Hisobni o'chirish</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</div>
+{% endblock %}

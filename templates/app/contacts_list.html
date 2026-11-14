@@ -1,0 +1,72 @@
+{% extends "app/base_app.html" %}
+{% block title %}Kontaktlar — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Kontaktlar{% endblock %}
+{% block page_sub %}CRM va mijozlar bazasi{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Kontaktlar</h1>
+    <p class="zv-page-sub">{{ page_obj.paginator.count }} kontakt</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if request.membership.is_manager %}
+    <a href="{% url 'contacts:export' %}" class="btn zv-btn-ghost btn-sm"><i class="bi bi-download me-1"></i> CSV</a>
+    {% endif %}
+    {% if request.membership.can_operate %}
+    <a href="{% url 'contacts:create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Kontakt</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="zv-card mb-3">
+  <div class="zv-card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-5"><input type="search" name="q" value="{{ q }}" placeholder="Ism, username, telefon yoki pochta" aria-label="Qidirish"></div>
+      <div class="col-md-3"><input type="text" name="tag" value="{{ tag }}" placeholder="Teg" aria-label="Teg"></div>
+      <div class="col-md-2">
+        <select name="assigned" aria-label="Mas'ul">
+          <option value="">Barchasi</option>
+          <option value="me" {% if assigned == 'me' %}selected{% endif %}>Mening</option>
+          <option value="unassigned" {% if assigned == 'unassigned' %}selected{% endif %}>Biriktirilmagan</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn zv-btn-primary" type="submit">Filtrlash</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="zv-card">
+  {% if contacts %}
+  <div class="table-responsive">
+    <table class="table zv-table align-middle mb-0">
+      <thead><tr><th>Mijoz</th><th>Aloqa</th><th>Teglar</th><th>Mas'ul</th><th>Qo'shilgan</th><th></th></tr></thead>
+      <tbody>
+        {% for contact in contacts %}
+        <tr>
+          <td>
+            <a href="{% url 'contacts:detail' contact.pk %}" class="fw-semibold text-decoration-none">{{ contact.display_name }}</a>
+            <div class="text-muted small">{{ contact.username|default:"" }}</div>
+          </td>
+          <td class="small">
+            <div>{{ contact.phone|default:"—" }}</div>
+            <div class="text-muted">{{ contact.email|default:"" }}</div>
+          </td>
+          <td>{% for tag in contact.tags %}<span class="zv-status muted">#{{ tag }}</span>{% endfor %}</td>
+          <td class="small">{{ contact.assigned_to.display_name|default:"—" }}</td>
+          <td class="text-muted small">{{ contact.created_at|date:"d.m.Y" }}</td>
+          <td class="text-end">{% if request.membership.can_operate %}<a class="btn btn-sm zv-btn-ghost" href="{% url 'contacts:edit' contact.pk %}"><i class="bi bi-pencil"></i></a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="zv-empty">
+    <span class="zv-icon mx-auto"><i class="bi bi-person-plus"></i></span>
+    <div>Kontaktlar yo'q. Qo'lda qo'shing yoki kanal orqali mijoz yozishini kuting.</div>
+    {% if request.membership.can_operate %}<a href="{% url 'contacts:create' %}" class="btn zv-btn-primary btn-sm mt-3">Kontakt qo'shish</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

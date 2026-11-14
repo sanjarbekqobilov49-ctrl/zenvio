@@ -1,0 +1,18 @@
+{% load query_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="d-flex justify-content-between align-items-center mt-3" aria-label="Sahifalar">
+  <div class="text-muted small">{{ page_obj.paginator.count }} yozuv · {{ page_obj.number }}/{{ page_obj.paginator.num_pages }} sahifa</div>
+  <ul class="pagination pagination-sm mb-0">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Oldingi</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">Oldingi</span></li>
+    {% endif %}
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Keyingi</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">Keyingi</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

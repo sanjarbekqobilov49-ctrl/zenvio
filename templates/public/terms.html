@@ -1,0 +1,27 @@
+{% extends "public/base_public.html" %}
+{% block title %}Foydalanish shartlari — Zenvio{% endblock %}
+{% block content %}
+<section class="zv-section">
+  <div class="container" style="max-width: 860px">
+    <h1>Foydalanish shartlari</h1>
+    <p class="text-muted">Oxirgi yangilanish: 2026-yil 2-noyabr</p>
+    <p>Zenvio platformasidan foydalanish orqali siz ushbu shartlarga rozilik bildirasiz. Xizmat biznes mijozlariga o'z mijozlari bilan aloqani avtomatlashtirish imkonini beradi.</p>
+    <h4 class="mt-4">Hisob va ruxsatlar</h4>
+    <p>Foydalanuvchi hisob ma'lumotlari haqiqiy bo'lishi va maxfiy saqlanishi kerak. Har bir xodim faqat o'z roli doirasida amal bajaradi. Boshqa shaxs nomidan yoki ruxsatsiz kirish taqiqlanadi.</p>
+    <h4 class="mt-4">Qonuniy foydalanish</h4>
+    <p>Faqat qonuniy yo'l bilan olingan mijoz ma'lumotlari qayta ishlanishi mumkin. Spam, aldov, noqonuniy mahsulot yoki uchinchi shaxs huquqlarini buzuvchi faoliyat uchun foydalanish taqiqlanadi.</p>
+    <h4 class="mt-4">AI javoblari</h4>
+    <p>AI biznes tomonidan kiritilgan ma'lumotlarga tayanadi. Narx, mavjudlik va muhim moliyaviy amallar bo'yicha yakuniy tasdiq biznes yoki operator tomonidan beriladi. AI mustaqil ravishda to'lovni tasdiqlamaydi.</p>
+    <h4 class="mt-4">To'lov va obuna</h4>
+    <p>Obuna tarifga muvofiq oylik yoki yillik to'lov asosida ishlaydi. To'lov faqat provayder tasdig'idan keyin faollashadi. Limitlar oshganda xizmat siyosati qo'llaniladi.</p>
+    <h4 class="mt-4">Javobgarlik</h4>
+    <p>Platforma texnik xizmat ko'rsatish uchun harakat qiladi, biroq tashqi API (Telegram, Meta, to'lov provayderlari) uzilishlari uchun to'liq kafolat bermaydi. Foydalanuvchi o'z biznes qoidalari va mijoz ma'lumotlari uchun javobgar.</p>
+    <h4 class="mt-4">O'zgartirishlar</h4>
+    <p>Shartlar xizmat rivojlanishi bilan yangilanishi mumkin. Muhim o'zgarishlar foydalanuvchilarga oldindan ma'lum qilinadi.</p>
+    {% if COMPANY_NAME or COMPANY_ADDRESS or SUPPORT_EMAIL or SUPPORT_PHONE or SUPPORT_TELEGRAM %}
+    <h4 class="mt-4">Aloqa</h4>
+    {% include "public/_company_details.html" %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

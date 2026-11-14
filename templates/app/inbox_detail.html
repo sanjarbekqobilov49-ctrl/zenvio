@@ -1,0 +1,154 @@
+{% extends "app/base_app.html" %}
+{% block title %}{{ conversation.contact.display_name|default:"Suhbat" }} — Inbox{% endblock %}
+{% block page_title %}Suhbat{% endblock %}
+{% block page_sub %}{{ conversation.channel.name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a href="{% url 'inbox:list' %}" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Inbox</a>
+    <h1 class="zv-page-title mb-0">{{ conversation.contact.display_name|default:"Mijoz" }}</h1>
+    <div class="text-muted small">
+      {{ conversation.channel.get_kind_display }} · {{ conversation.channel.name }}
+      {% if conversation.contact.username %} · @{{ conversation.contact.username }}{% endif %}
+    </div>
+  </div>
+  {% if can_operate %}
+  <div class="d-flex gap-2">
+    {% if conversation.ai_mode == 'auto' %}
+    <form method="post" action="{% url 'inbox:take' conversation.pk %}">
+      {% csrf_token %}
+      <button class="btn zv-btn-primary btn-sm" type="submit"><i class="bi bi-person-check me-1"></i> Suhbatni olish</button>
+    </form>
+    {% else %}
+    <form method="post" action="{% url 'inbox:return_ai' conversation.pk %}">
+      {% csrf_token %}
+      <button class="btn zv-btn-ghost btn-sm" type="submit"><i class="bi bi-robot me-1"></i> AIga qaytarish</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{% url 'inbox:change_status' conversation.pk %}">
+      {% csrf_token %}
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Holat">
+        {% for value, label in conversation.Status.choices %}
+        <option value="{{ value }}" {% if conversation.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8 d-flex flex-column">
+    <div class="zv-card flex-grow-1" data-inbox-detail>
+      <div class="zv-card-body" style="max-height: 58vh; overflow-y: auto" data-message-feed>
+        {% for message in messages %}
+        <div class="zv-msg {{ message.direction }}">
+          <div class="zv-bubble">
+            {% if message.media_type %}
+              {% if message.media_type == 'photo' or message.media_type == 'sticker' or message.media_type == 'image' %}
+              <a href="{% url 'inbox:message_media' message.pk %}" target="_blank" rel="noopener">
+                <img src="{% url 'inbox:message_media' message.pk %}" alt="{{ message.media_type }}" class="img-fluid rounded mb-2" style="max-height:240px">
+              </a>
+              {% elif message.media_type == 'video' %}
+              <video controls class="w-100 rounded mb-2" style="max-height:240px" src="{% url 'inbox:message_media' message.pk %}"></video>
+              {% elif message.media_type == 'voice' or message.media_type == 'audio' %}
+              <audio controls class="w-100 mb-2" src="{% url 'inbox:message_media' message.pk %}"></audio>
+              {% else %}
+              <a href="{% url 'inbox:message_media' message.pk %}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-1 mb-2">
+                <i class="bi bi-paperclip"></i> {{ message.media_type|capfirst }} fayl
+              </a>
+              {% endif %}
+            {% endif %}
+            <div>{{ message.body|default:""|linebreaksbr }}</div>
+            <div class="meta">
+              {% if message.author_type == 'ai' %}AI · {% elif message.author_type == 'operator' %}{{ message.author_user.display_name|default:"Operator" }} · {% endif %}
+              {{ message.created_at|date:"d.m H:i" }}
+              {% if message.status == 'failed' %} · <span class="text-danger">yuborilmadi</span>{% elif message.status == 'simulated' %} · sinov{% endif %}
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="zv-empty"><span class="zv-icon mx-auto"><i class="bi bi-chat"></i></span><div>Xabarlar yo'q.</div></div>
+        {% endfor %}
+      </div>
+      <div class="border-top p-3">
+        {% if can_operate %}
+        <form method="post" action="{% url 'inbox:reply' conversation.pk %}">
+          {% csrf_token %}
+          <div class="d-flex gap-2 align-items-end">
+            <div class="flex-grow-1">{{ reply_form.body }}</div>
+            <button class="btn zv-btn-primary" type="submit"><i class="bi bi-send me-1"></i> Yuborish</button>
+          </div>
+          <div class="form-text">Javob yuborilgach suhbat operator rejimida qoladi.</div>
+        </form>
+        {% else %}
+        <div class="zv-callout warning small mb-0">Sizning rolingizda javob yuborish mumkin emas.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h6>Mijoz</h6>
+        {% if conversation.contact %}
+        <div class="fw-semibold">{{ conversation.contact.display_name }}</div>
+        <div class="text-muted small">{{ conversation.contact.phone|default:"Telefon yo'q" }}</div>
+        <div class="text-muted small">{{ conversation.contact.email|default:"" }}</div>
+        <div class="mt-2 d-flex flex-wrap gap-1">
+          {% for tag in conversation.contact.tags %}<span class="zv-status muted">#{{ tag }}</span>{% endfor %}
+        </div>
+        <div class="d-grid gap-2 mt-3">
+          <a href="{% url 'contacts:detail' conversation.contact.pk %}" class="btn zv-btn-ghost btn-sm">Kontakt kartochkasi</a>
+          {% if can_operate %}<a href="{% url 'orders:create' %}?conversation={{ conversation.pk }}" class="btn zv-btn-ghost btn-sm">Buyurtma yaratish</a>{% endif %}
+        </div>
+        {% else %}
+        <div class="text-muted small">Kontakt bog'lanmagan.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h6>Buyurtmalar</h6>
+        {% if orders %}
+        <div class="d-grid gap-2 mt-2">
+          {% for order in orders %}
+          <a href="{% url 'orders:detail' order.pk %}" class="d-flex justify-content-between text-reset border-bottom pb-1">
+            <span class="small">#{{ order.number }}</span>
+            <span class="zv-status {{ order.status }}">{{ order.get_status_display }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-muted small mt-1">Buyurtma yo'q.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h6>Ichki izohlar</h6>
+        <div class="d-grid gap-2 my-2">
+          {% for note in notes %}
+          <div class="zv-callout info small mb-0">
+            {{ note.body|linebreaksbr }}
+            <div class="text-muted mt-1" style="font-size:.72rem">{{ note.author.display_name|default:"Tizim" }} · {{ note.created_at|date:"d.m H:i" }}</div>
+          </div>
+          {% empty %}
+          <div class="text-muted small">Izoh yo'q.</div>
+          {% endfor %}
+        </div>
+        {% if can_operate %}
+        <form method="post" action="{% url 'inbox:add_note' conversation.pk %}">
+          {% csrf_token %}
+          {{ note_form.body }}
+          <button class="btn zv-btn-ghost btn-sm mt-2" type="submit">Izoh qo'shish</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

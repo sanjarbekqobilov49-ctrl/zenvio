@@ -1,0 +1,70 @@
+{% extends "public/base_public.html" %}
+{% block title %}Tariflar — Zenvio{% endblock %}
+{% block content %}
+<section class="zv-hero py-5">
+  <div class="container text-center">
+    <span class="zv-pill mb-3">Oylik va yillik obuna</span>
+    <h1>Biznesingizga mos tarifni tanlang</h1>
+    <p class="lead mx-auto mt-3">Barcha tariflar 14 kunlik sinovdan boshlanadi. Limitlar backend tomonda tekshiriladi.</p>
+  </div>
+</section>
+<section class="zv-section">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      {% for plan in plans %}
+      <div class="col-md-6 col-lg-3">
+        <div class="zv-card zv-plan p-4 h-100 {% if plan.slug == 'pro' %}popular{% endif %}">
+          {% if plan.slug == 'pro' %}<span class="badge-popular">Tavsiya</span>{% endif %}
+          <h5>{{ plan.name }}</h5>
+          <p class="text-muted small">{{ plan.description }}</p>
+          <div class="zv-price">{{ plan.price_monthly_display }}</div>
+          <div class="text-muted small mb-3">{% if plan.price_monthly %}oyiga, {{ plan.currency }}{% else %}bepul{% endif %}</div>
+          {% if plan.price_yearly %}
+          <div class="zv-callout info small mb-3">Yillik: {{ plan.price_yearly|floatformat:0 }} {{ plan.currency }}</div>
+          {% endif %}
+          <ul class="list-unstyled small d-grid gap-2 mb-3">
+            {% for feature in plan.features %}
+            <li><i class="bi bi-check-lg zv-check"></i>{{ feature }}</li>
+            {% endfor %}
+          </ul>
+          <div class="border-top pt-3 mt-auto small text-muted d-grid gap-1">
+            <span><i class="bi bi-hdd-network me-1"></i>{{ plan.max_channels }} kanal</span>
+            <span><i class="bi bi-people me-1"></i>{{ plan.max_staff }} xodim</span>
+            <span><i class="bi bi-robot me-1"></i>{{ plan.monthly_ai_replies }} AI javobi / oy</span>
+            <span><i class="bi bi-journal-text me-1"></i>{{ plan.max_knowledge_docs }} bilim hujjati</span>
+          </div>
+          <a href="{% url 'accounts:register' %}" class="btn {% if plan.slug == 'pro' %}zv-btn-primary{% else %}zv-btn-ghost{% endif %} w-100 mt-3">Boshlash</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted">Tariflar hali kiritilmagan.</div>
+      {% endfor %}
+    </div>
+    <div class="text-center text-muted small mt-4">Narxlar boshlang'ich taklif. Yakuniy narxlar AI xarajati va bozor talabiga qarab yangilanadi.</div>
+  </div>
+</section>
+<section class="zv-section pt-0">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="zv-card zv-card-body h-100">
+          <h6>To'lov qanday ishlaydi?</h6>
+          <p class="text-muted small mb-0">To'lov yaratiladi, provayderdan server-server tasdiq kelgach obuna faollashadi. Brauzerdagi natija sahifasiga ishonib tarif ochilmaydi.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="zv-card zv-card-body h-100">
+          <h6>Limit tugasa nima bo'ladi?</h6>
+          <p class="text-muted small mb-0">AI javoblari to'xtaydi, biznes egasiga ogohlantirish yuboriladi. Suhbatlar operator rejimida davom etadi.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="zv-card zv-card-body h-100">
+          <h6>Obuna tugagach ma'lumotlar?</h6>
+          <p class="text-muted small mb-0">Ma'lumotlar darhol o'chirilmaydi. Avtomatik javoblar to'xtaydi va eksport qilish imkoniyati beriladi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

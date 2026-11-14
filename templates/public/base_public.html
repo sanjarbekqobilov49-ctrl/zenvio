@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block body %}
+<nav class="navbar navbar-expand-lg zv-navbar sticky-top">
+  <div class="container">
+    <a class="zv-brand" href="{% url 'public:home' %}"><span class="zv-logo">Z</span> Zenvio</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-label="Menyu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="publicNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="{% url 'public:features' %}">Imkoniyatlar</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'public:pricing' %}">Tariflar</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'public:faq' %}">FAQ</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'public:contact' %}">Aloqa</a></li>
+        {% if user.is_authenticated %}
+        <li class="nav-item"><a class="btn zv-btn-ghost ms-lg-2" href="{% url 'app:dashboard' %}">Kabinetga o'tish</a></li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Kirish</a></li>
+        <li class="nav-item"><a class="btn zv-btn-primary ms-lg-2" href="{% url 'accounts:register' %}">Bepul boshlash</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+{% include "partials/messages.html" %}
+{% block content %}{% endblock %}
+<footer class="zv-footer">
+  <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+    <div>
+      <div class="zv-brand mb-2"><span class="zv-logo">Z</span> Zenvio</div>
+      <div>Instagram va Telegram mijozlar bilan aloqani avtomatlashtirish.</div>
+      {% include "public/_company_details.html" %}
+    </div>
+    <div class="d-flex gap-4">
+      <div class="d-flex flex-column gap-1">
+        <a href="{% url 'public:features' %}" class="text-reset">Imkoniyatlar</a>
+        <a href="{% url 'public:pricing' %}" class="text-reset">Tariflar</a>
+        <a href="{% url 'public:faq' %}" class="text-reset">FAQ</a>
+        <a href="{% url 'public:contact' %}" class="text-reset">Aloqa</a>
+      </div>
+      <div class="d-flex flex-column gap-1">
+        <a href="{% url 'public:privacy' %}" class="text-reset">Maxfiylik siyosati</a>
+        <a href="{% url 'public:terms' %}" class="text-reset">Foydalanish shartlari</a>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}

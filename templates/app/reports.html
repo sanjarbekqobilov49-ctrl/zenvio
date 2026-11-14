@@ -1,0 +1,69 @@
+{% extends "app/base_app.html" %}
+{% block title %}Hisobotlar — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Hisobotlar{% endblock %}
+{% block page_sub %}Suhbat, AI va buyurtma statistikasi{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Hisobotlar</h1>
+    <p class="zv-page-sub">Barcha ko'rsatkichlar joriy ish maydoni bo'yicha hisoblanadi.</p>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="zv-card zv-metric"><div class="label">AI xabarlari</div><div class="value">{{ ai_messages }}</div><div class="hint">AI tomonidan yuborilgan</div></div></div>
+  <div class="col-6 col-lg-3"><div class="zv-card zv-metric"><div class="label">Operator xabarlari</div><div class="value">{{ operator_messages }}</div><div class="hint">Qo'lda yozilgan</div></div></div>
+  <div class="col-6 col-lg-3"><div class="zv-card zv-metric"><div class="label">Buyurtmalar</div><div class="value">{{ order_stats.total }}</div><div class="hint">Barcha holatlar</div></div></div>
+  <div class="col-6 col-lg-3"><div class="zv-card zv-metric"><div class="label">Buyurtma summasi</div><div class="value" style="font-size:1.25rem">{{ order_stats.revenue|floatformat:0 }}</div><div class="hint">Bekor qilinganlarsiz</div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Suhbatlar holati</h5>
+        <table class="table zv-table mb-0">
+          <tbody>
+            {% for row in by_status %}
+            <tr><td>{{ row.status|capfirst }}</td><td class="text-end fw-semibold">{{ row.total }}</td></tr>
+            {% empty %}<tr><td class="text-muted small">Ma'lumot yo'q.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Kanallar kesimi</h5>
+        <table class="table zv-table mb-0">
+          <tbody>
+            {% for row in by_channel %}
+            <tr><td>{{ row.channel__name|default:"Noma'lum" }} <span class="text-muted small">{{ row.channel__kind }}</span></td><td class="text-end fw-semibold">{{ row.total }}</td></tr>
+            {% empty %}<tr><td class="text-muted small">Ma'lumot yo'q.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Resurs sarfi</h5>
+        <div class="table-responsive">
+          <table class="table zv-table mb-0">
+            <thead><tr><th>Turi</th><th class="text-end">Miqdor</th><th class="text-end">Xarajat</th></tr></thead>
+            <tbody>
+              {% for row in usage %}
+              <tr><td>{{ row.kind }}</td><td class="text-end">{{ row.total }}</td><td class="text-end">{{ row.cost|default:0|floatformat:2 }}</td></tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-muted small">Sarf yozuvlari yo'q.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

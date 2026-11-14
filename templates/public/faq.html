@@ -1,0 +1,44 @@
+{% extends "public/base_public.html" %}
+{% block title %}FAQ — Zenvio{% endblock %}
+{% block content %}
+<section class="zv-hero py-5">
+  <div class="container text-center">
+    <h1>Ko'p so'raladigan savollar</h1>
+    <p class="lead mx-auto mt-3">Platforma, integratsiyalar, AI va to'lovlar haqida asosiy ma'lumotlar.</p>
+  </div>
+</section>
+<section class="zv-section">
+  <div class="container" style="max-width: 880px">
+    <div class="accordion" id="faqAccordion">
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#f1">Zenvio nima qiladi?</button></h2>
+        <div id="f1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">Biznes Instagram va Telegram orqali kelgan mijozlar bilan aloqani bir joydan boshqaradi. AI tasdiqlangan ma'lumotlar asosida javob beradi, operator suhbatni o'z zimmasiga olishi mumkin.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">AI noto'g'ri narx aytishi mumkinmi?</button></h2>
+        <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Yo'q. Narx yoki mavjudlik bazada bo'lmasa, AI taxmin qilmaydi. U aniq ma'lumotni tekshirishini bildiradi yoki suhbatni operatorga topshiradi.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Qaysi kanallar qo'llab-quvvatlanadi?</button></h2>
+        <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Birinchi navbatda Telegram Bot API. Instagram rasmiy Meta API orqali ulanadi; ayrim funksiyalar akkaunt turi va Meta ruxsatlariga bog'liq.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">Bir biznes boshqasining ma'lumotini ko'radimi?</button></h2>
+        <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Yo'q. Har bir biznes alohida workspace'da ishlaydi. Backend har bir so'rovda a'zolik va workspace mosligini tekshiradi.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f5">To'lov qanday tasdiqlanadi?</button></h2>
+        <div id="f5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Faqat to'lov provayderidan server-server webhook orqali tasdiq kelganda. Takroriy to'lov bildirishnomalari ikki marta hisoblanmaydi.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f6">Ma'lumotlarimni eksport qila olamanmi?</button></h2>
+        <div id="f6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Ha, ruxsatga ega foydalanuvchilar kontaktlarni CSV formatida eksport qilishi mumkin. Bu amal audit jurnalida qayd etiladi.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f7">Sinov muddati qancha?</button></h2>
+        <div id="f7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Standart sinov muddati 14 kun. Tarif sozlamalarida bu qiymat o'zgartirilishi mumkin.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

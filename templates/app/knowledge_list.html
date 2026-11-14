@@ -1,0 +1,68 @@
+{% extends "app/base_app.html" %}
+{% block title %}Bilimlar bazasi — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Bilimlar bazasi{% endblock %}
+{% block page_sub %}AI javob manbalari{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Bilimlar bazasi</h1>
+    <p class="zv-page-sub">{{ used }}{% if limit %} / {{ limit }}{% endif %} hujjat · AI faqat shu ma'lumotlarga tayanadi</p>
+  </div>
+  {% if current_membership.is_manager %}
+  {% if current_membership.is_manager %}
+  <a href="{% url 'knowledge:create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Hujjat</a>
+  {% endif %}
+  {% endif %}
+</div>
+<div class="zv-callout info small mb-3"><i class="bi bi-info-circle me-1"></i> Narx, yetkazib berish va to'lov qoidalarini aniq yozing. AI noaniq ma'lumotni o'ylab topmaydi.</div>
+
+<div class="zv-card mb-3">
+  <div class="zv-card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6"><input type="search" name="q" value="{{ q }}" placeholder="Sarlavha, savol yoki javob" aria-label="Qidirish"></div>
+      <div class="col-md-4">
+        <select name="kind" aria-label="Turi">
+          <option value="">Barcha turlar</option>
+          {% for value, label in kinds %}<option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid"><button class="btn zv-btn-primary" type="submit">Filtrlash</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for document in documents %}
+  <div class="col-md-6">
+    <div class="zv-card h-100">
+      <div class="zv-card-body">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div>
+            <span class="zv-status muted">{{ document.get_kind_display }}</span>
+            <h6 class="mt-2 mb-1">{{ document.title }}</h6>
+            {% if document.question %}<div class="text-muted small">Savol: {{ document.question }}</div>{% endif %}
+          </div>
+          <span class="zv-status {% if document.is_active %}connected{% else %}disabled{% endif %}">{{ document.is_active|yesno:"Faol,Faol emas" }}</span>
+        </div>
+        <p class="small text-muted mt-2 mb-0">{{ document.answer|default:document.content|truncatechars:180 }}</p>
+        {% if current_membership.is_manager %}
+        <div class="d-flex gap-2 mt-3">
+          <a href="{% url 'knowledge:edit' document.pk %}" class="btn zv-btn-ghost btn-sm flex-grow-1">Tahrirlash</a>
+          <form method="post" action="{% url 'knowledge:delete' document.pk %}" data-confirm="Hujjat o'chirilsinmi?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="zv-card zv-empty">
+      <span class="zv-icon mx-auto"><i class="bi bi-journal-text"></i></span>
+      <div>Hujjatlar yo'q. Biznes haqida, yetkazib berish va to'lov qoidalarini qo'shing.</div>
+      {% if current_membership.is_manager %}<a href="{% url 'knowledge:create' %}" class="btn zv-btn-primary btn-sm mt-3">Hujjat qo'shish</a>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

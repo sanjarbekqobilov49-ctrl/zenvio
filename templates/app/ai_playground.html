@@ -1,0 +1,62 @@
+{% extends "app/base_app.html" %}
+{% block title %}AI kontekst sinovi — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}AI kontekst{% endblock %}
+{% block page_sub %}Bilim va mahsulot qidiruvi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="zv-page-title">AI kontekst sinovi</h1>
+    <p class="zv-page-sub">Savol yozing — AI qaysi manbalarni ko'rishini tekshiring. Bu sahifa AI javobini yubormaydi.</p>
+  </div>
+  <a href="{% url 'ai:settings' %}" class="btn zv-btn-ghost btn-sm">Sozlamalar</a>
+</div>
+<div class="zv-card mb-3">
+  <div class="zv-card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="d-flex gap-2 align-items-end">
+        <div class="flex-grow-1"><input type="text" name="query" value="{{ query }}" placeholder="Masalan: yetkazib berish qancha vaqt oladi?" aria-label="Savol"></div>
+        <button class="btn zv-btn-primary" type="submit"><i class="bi bi-search me-1"></i> Qidirish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if result %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="zv-card h-100">
+      <div class="zv-card-body">
+        <h6>Topilgan bilim hujjatlari ({{ result.docs|length }})</h6>
+        {% for document in result.docs %}
+        <div class="border-bottom py-2">
+          <div class="small fw-semibold">{{ document.title }}</div>
+          <div class="text-muted small">{{ document.answer|default:document.content|truncatechars:160 }}</div>
+        </div>
+        {% empty %}
+        <div class="text-muted small mt-2">Mos hujjat topilmadi. AI operatorga topshirishga tayyorlanadi.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="zv-card h-100">
+      <div class="zv-card-body">
+        <h6>Topilgan mahsulotlar ({{ result.products|length }})</h6>
+        {% for product in result.products %}
+        <div class="border-bottom py-2 d-flex justify-content-between gap-2">
+          <div>
+            <div class="small fw-semibold">{{ product.name }}</div>
+            <div class="text-muted small">{{ product.description|truncatechars:90 }}</div>
+          </div>
+          <div class="small text-nowrap">{% if product.price is not None %}{{ product.price|floatformat:0 }} {{ product.currency }}{% else %}<span class="text-muted">narx yo'q</span>{% endif %}</div>
+        </div>
+        {% empty %}
+        <div class="text-muted small mt-2">Mahsulot topilmadi. Narx haqida AI taxmin qilmaydi.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

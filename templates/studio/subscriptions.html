@@ -1,0 +1,92 @@
+{% extends "studio/base_studio.html" %}
+{% block title %}Obunalar — Superadmin{% endblock %}
+{% block page_title %}Obunalar{% endblock %}
+{% block page_sub %}Faol, kutilayotgan va bekor qilingan obunalar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="zv-page-title mb-0">Obunalar</h1>
+  <form method="get" class="d-flex gap-2">
+    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">Barcha holatlar</option>
+      {% for value, label in statuses %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="zv-card mb-3">
+  <div class="table-responsive">
+    <table class="table zv-table align-middle mb-0">
+      <thead><tr><th>Ish maydoni</th><th>Tarif</th><th>Holat</th><th>Davr</th><th>Tugash</th><th>Amallar</th></tr></thead>
+      <tbody>
+        {% for subscription in page_obj %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ subscription.workspace.name }}</div>
+            <div class="small text-muted">{{ subscription.workspace.owner.email }}</div>
+          </td>
+          <td>
+            <form method="post" action="{% url 'platform_admin:subscription_change_plan' subscription.pk %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <select name="plan_id" class="form-select form-select-sm" aria-label="Tarif">
+                {% for plan in plans %}
+                <option value="{{ plan.pk }}" {% if plan.pk == subscription.plan_id %}selected{% endif %}>{{ plan.name }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn zv-btn-ghost btn-sm" type="submit">Saqlash</button>
+            </form>
+          </td>
+          <td><span class="zv-status {{ subscription.status }}">{{ subscription.get_status_display }}</span></td>
+          <td class="small">{{ subscription.get_period_display }}</td>
+          <td class="small">{{ subscription.current_period_end|date:"d.m.Y"|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'platform_admin:subscription_extend' subscription.pk %}" class="d-flex gap-1">
+              {% csrf_token %}
+              <input type="number" name="days" class="form-control form-control-sm" value="30" min="1" max="366" style="width:80px" aria-label="Kun">
+              <button class="btn zv-btn-primary btn-sm" type="submit">Uzaytirish</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Obunalar topilmadi.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="zv-card-body border-top d-flex justify-content-between align-items-center">
+    <span class="small text-muted">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    <div class="d-flex gap-2">
+      {% if page_obj.has_previous %}<a class="btn zv-btn-ghost btn-sm" href="?page={{ page_obj.previous_page_number }}{% if status %}&status={{ status }}{% endif %}">Oldingi</a>{% endif %}
+      {% if page_obj.has_next %}<a class="btn zv-btn-ghost btn-sm" href="?page={{ page_obj.next_page_number }}{% if status %}&status={{ status }}{% endif %}">Keyingi</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="zv-card">
+  <div class="zv-card-body">
+    <h5 class="mb-3">Tarif o'zgarishlari tarixi</h5>
+    <div class="table-responsive">
+      <table class="table zv-table align-middle mb-0">
+        <thead><tr><th>Sana</th><th>Ish maydoni</th><th>Eski tarif</th><th>Yangi tarif</th><th>Kim</th><th>Sabab</th></tr></thead>
+        <tbody>
+          {% for change in plan_changes %}
+          <tr>
+            <td class="small text-muted">{{ change.created_at|date:"d.m.Y H:i" }}</td>
+            <td class="small">{{ change.workspace.name }}</td>
+            <td class="small">{{ change.old_plan.name|default:"—" }}</td>
+            <td class="small">{{ change.new_plan.name|default:"—" }}</td>
+            <td class="small">{{ change.changed_by.email|default:"Tizim" }}</td>
+            <td class="small text-muted">{{ change.reason|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Tarix bo'sh.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

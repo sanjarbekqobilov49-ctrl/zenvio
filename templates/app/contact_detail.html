@@ -1,0 +1,93 @@
+{% extends "app/base_app.html" %}
+{% block title %}{{ contact.display_name }} — Kontaktlar{% endblock %}
+{% block page_title %}Kontakt{% endblock %}
+{% block page_sub %}CRM kartochkasi{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="d-flex align-items-center gap-3">
+    <span class="zv-avatar" style="width:52px;height:52px;font-size:1.1rem">{{ contact.display_name|slice:":1"|upper }}</span>
+    <div>
+      <h1 class="zv-page-title mb-0">{{ contact.display_name }}</h1>
+      <div class="text-muted small">{% if contact.username %}@{{ contact.username }} · {% endif %}{{ contact.created_at|date:"d.m.Y" }} dan beri</div>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    {% if request.membership.can_operate %}
+    <a href="{% url 'contacts:edit' contact.pk %}" class="btn zv-btn-ghost btn-sm"><i class="bi bi-pencil me-1"></i> Tahrirlash</a>
+    <a href="{% url 'orders:create' %}" class="btn zv-btn-primary btn-sm"><i class="bi bi-bag-plus me-1"></i> Buyurtma</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h6>Aloqa ma'lumotlari</h6>
+        <div class="d-grid gap-2 small mt-2">
+          <div><span class="text-muted">Telefon:</span> {{ contact.phone|default:"—" }}</div>
+          <div><span class="text-muted">Pochta:</span> {{ contact.email|default:"—" }}</div>
+          <div><span class="text-muted">Telegram ID:</span> {{ contact.telegram_id|default:"—" }}</div>
+          <div><span class="text-muted">Instagram ID:</span> {{ contact.instagram_id|default:"—" }}</div>
+          <div><span class="text-muted">Mas'ul:</span> {{ contact.assigned_to.display_name|default:"—" }}</div>
+        </div>
+        <div class="mt-2 d-flex flex-wrap gap-1">{% for tag in contact.tags %}<span class="zv-status muted">#{{ tag }}</span>{% endfor %}</div>
+      </div>
+    </div>
+    {% if contact.notes %}
+    <div class="zv-card zv-card-body">
+      <h6>Ichki izoh</h6>
+      <div class="small text-muted">{{ contact.notes|linebreaksbr }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-8">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Suhbatlar</h5>
+        {% if conversations %}
+        <div class="d-grid gap-2">
+          {% for conversation in conversations %}
+          <a href="{{ conversation.get_absolute_url }}" class="d-flex justify-content-between align-items-center border-bottom pb-2 text-reset">
+            <div>
+              <div class="small fw-semibold">{{ conversation.channel.name }}</div>
+              <div class="text-muted" style="font-size:.75rem">{{ conversation.last_message_at|date:"d.m.Y H:i"|default:"—" }}</div>
+            </div>
+            <span class="zv-status {{ conversation.status }}">{{ conversation.get_status_display }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-muted small">Suhbat yo'q.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Buyurtmalar</h5>
+        {% if orders %}
+        <div class="table-responsive">
+          <table class="table zv-table align-middle mb-0">
+            <thead><tr><th>Raqam</th><th>Sana</th><th>Summa</th><th>Holat</th></tr></thead>
+            <tbody>
+              {% for order in orders %}
+              <tr>
+                <td><a href="{% url 'orders:detail' order.pk %}">#{{ order.number }}</a></td>
+                <td class="small text-muted">{{ order.created_at|date:"d.m.Y" }}</td>
+                <td>{{ order.total|floatformat:0 }} {{ order.currency }}</td>
+                <td><span class="zv-status {{ order.status }}">{{ order.get_status_display }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-muted small">Buyurtma yo'q.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

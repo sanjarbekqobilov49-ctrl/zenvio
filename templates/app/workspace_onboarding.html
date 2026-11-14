@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Yangi ish maydoni — Zenvio{% endblock %}
+{% block body %}
+<div class="zv-auth" style="align-items: flex-start; padding-top: 3rem">
+  <div class="zv-auth-card" style="max-width: 720px">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <a class="zv-brand" href="{% url 'app:dashboard' %}"><span class="zv-logo">Z</span> Zenvio</a>
+      <a href="{% url 'app:dashboard' %}" class="btn btn-sm zv-btn-ghost"><i class="bi bi-arrow-left me-1"></i> Orqaga</a>
+    </div>
+    <h1>Yangi ish maydoni</h1>
+    <p class="text-muted small">Har bir ish maydoni alohida ma'lumotlar, kanallar va jamoa bilan ishlaydi.</p>
+    {% include "partials/messages.html" %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="zv-callout danger mb-3">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name == 'description' or field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn zv-btn-primary" type="submit">Ish maydonini yaratish</button>
+        <a class="btn zv-btn-ghost" href="{% url 'app:dashboard' %}">Bekor qilish</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

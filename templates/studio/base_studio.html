@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="zv-studio">
+  <div class="zv-shell">
+    <aside class="zv-sidebar">
+      <a class="zv-brand" href="{% url 'platform_admin:dashboard' %}"><span class="zv-logo">Z</span> Superadmin</a>
+      <nav class="flex-grow-1">
+        <div class="zv-nav-label">Platforma</div>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'platform_admin:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'users' %}active{% endif %}" href="{% url 'platform_admin:users' %}"><i class="bi bi-people"></i> Foydalanuvchilar</a>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'workspaces' %}active{% endif %}" href="{% url 'platform_admin:workspaces' %}"><i class="bi bi-buildings"></i> Ish maydonlari</a>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'orders' %}active{% endif %}" href="{% url 'platform_admin:orders' %}"><i class="bi bi-bag"></i> Buyurtmalar</a>
+        <div class="zv-nav-label">Monetizatsiya</div>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'plans' or request.resolver_match.url_name == 'plan_create' or request.resolver_match.url_name == 'plan_edit' %}active{% endif %}" href="{% url 'platform_admin:plans' %}"><i class="bi bi-layers"></i> Tariflar</a>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'payments' %}active{% endif %}" href="{% url 'platform_admin:payments' %}"><i class="bi bi-credit-card"></i> To'lovlar</a>
+        <div class="zv-nav-label">Texnik</div>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'integrations' %}active{% endif %}" href="{% url 'platform_admin:integrations' %}"><i class="bi bi-plug"></i> Integratsiyalar</a>
+        <a class="zv-nav-link {% if request.resolver_match.url_name == 'audit' %}active{% endif %}" href="{% url 'platform_admin:audit' %}"><i class="bi bi-clipboard-data"></i> Audit</a>
+      </nav>
+      <div class="border-top pt-2 mt-2" style="border-color:#232a46!important">
+        <a class="zv-nav-link" href="{% url 'app:dashboard' %}"><i class="bi bi-arrow-left-square"></i> Ilovaga qaytish</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="zv-nav-link border-0 bg-transparent w-100 text-start" type="submit"><i class="bi bi-box-arrow-right"></i> Chiqish</button>
+        </form>
+      </div>
+    </aside>
+    <div class="zv-main">
+      <header class="zv-topbar">
+        <button class="btn btn-sm btn-dark d-lg-none" data-sidebar-toggle type="button" aria-label="Menyu"><i class="bi bi-list"></i></button>
+        <div>
+          <div class="fw-semibold">{% block page_title %}Superadmin{% endblock %}</div>
+          <div style="font-size:.75rem;color:#8b93b5">{% block page_sub %}{% endblock %}</div>
+        </div>
+        <div class="ms-auto small" style="color:#8b93b5">{{ user.email }}</div>
+      </header>
+      <main class="zv-content">
+        {% include "partials/messages.html" %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}

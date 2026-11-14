@@ -1,0 +1,9 @@
+{% if COMPANY_NAME or COMPANY_ADDRESS or SUPPORT_EMAIL or SUPPORT_PHONE or SUPPORT_TELEGRAM %}
+<div class="small text-muted mt-3 d-grid gap-1">
+  {% if COMPANY_NAME %}<div class="fw-semibold text-body">{{ COMPANY_NAME }}</div>{% endif %}
+  {% if COMPANY_ADDRESS %}<div>{{ COMPANY_ADDRESS }}</div>{% endif %}
+  {% if SUPPORT_EMAIL %}<div>Elektron pochta: <a href="mailto:{{ SUPPORT_EMAIL }}" class="text-reset">{{ SUPPORT_EMAIL }}</a></div>{% endif %}
+  {% if SUPPORT_PHONE %}<div>Telefon: <a href="tel:{{ SUPPORT_PHONE }}" class="text-reset">{{ SUPPORT_PHONE }}</a></div>{% endif %}
+  {% if SUPPORT_TELEGRAM %}<div>Telegram: {{ SUPPORT_TELEGRAM }}</div>{% endif %}
+</div>
+{% endif %}

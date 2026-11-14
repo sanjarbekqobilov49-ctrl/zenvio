@@ -1,0 +1,132 @@
+{% extends "app/base_app.html" %}
+{% block title %}Buyurtma #{{ order.number }} · {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Buyurtma{% endblock %}
+{% block page_sub %}#{{ order.number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a href="{% url 'orders:list' %}" class="small text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Buyurtmalar</a>
+    <h1 class="zv-page-title mb-0">#{{ order.number }}</h1>
+    <div class="text-muted small">{{ order.created_at|date:"d.m.Y H:i" }} · {{ order.contact.display_name|default:"Mijoz" }}</div>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <span class="zv-status {{ order.status }}">{{ order.get_status_display }}</span>
+    {% if request.membership.can_operate %}
+    <form method="post" action="{% url 'orders:change_status' order.pk %}">
+      {% csrf_token %}
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Holat">
+        {% for value, label in statuses %}<option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h5 class="mb-3">Tarkib</h5>
+        <div class="table-responsive">
+          <table class="table zv-table align-middle">
+            <thead><tr><th>Mahsulot</th><th>Miqdor</th><th>Narx</th><th class="text-end">Summa</th><th>Amallar</th></tr></thead>
+            <tbody>
+              {% for item in items %}
+              <tr>
+                <td>{{ item.name }}{% if item.product %}<div class="text-muted small">SKU: {{ item.product.sku|default:"—" }}</div>{% endif %}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unit_price|floatformat:0 }}</td>
+                <td class="text-end fw-semibold">{{ item.line_total|floatformat:0 }}</td>
+                <td>
+                  {% if can_manage %}
+                  <div class="d-flex flex-wrap gap-1">
+                    <form method="post" action="{% url 'orders:edit_item' order.pk item.pk %}" class="d-flex flex-wrap gap-1">
+                      {% csrf_token %}
+                      <input class="form-control form-control-sm" style="width:130px" type="text" name="name" value="{{ item.name }}" aria-label="Nom" required>
+                      <input class="form-control form-control-sm" style="width:70px" type="number" name="quantity" value="{{ item.quantity }}" min="1" aria-label="Miqdor" required>
+                      <input class="form-control form-control-sm" style="width:100px" type="number" name="unit_price" value="{{ item.unit_price }}" min="0" step="0.01" aria-label="Narx" required>
+                      <button class="btn btn-sm zv-btn-ghost" type="submit">Saqlash</button>
+                    </form>
+                    <form method="post" action="{% url 'orders:delete_item' order.pk item.pk %}" data-confirm="Buyurtma qatori o'chirilsinmi?">
+                      {% csrf_token %}
+                      <button class="btn btn-sm btn-outline-danger" type="submit">O'chirish</button>
+                    </form>
+                  </div>
+                  {% else %}—{% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-muted small">Mahsulot qo'shilmagan.</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot><tr><th colspan="3" class="text-end">Jami</th><th class="text-end">{{ order.total|floatformat:0 }} {{ order.currency }}</th><th></th></tr></tfoot>
+          </table>
+        </div>
+
+        {% if can_manage %}
+        <form method="post" action="{% url 'orders:add_item' order.pk %}" class="row g-2 align-items-end mt-3">
+          {% csrf_token %}
+          <div class="col-md-4">
+            <label class="form-label" for="item-product">Katalog</label>
+            <select id="item-product" name="product">
+              <option value="">—</option>
+              {% for product in current_workspace.products.all %}
+              <option value="{{ product.pk }}">{{ product.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3"><label class="form-label" for="item-name">Nom</label><input id="item-name" type="text" name="name"></div>
+          <div class="col-md-1"><label class="form-label" for="item-qty">Soni</label><input id="item-qty" type="number" name="quantity" value="1" min="1"></div>
+          <div class="col-md-2"><label class="form-label" for="item-price">Narx</label><input id="item-price" type="number" name="unit_price" step="0.01" value="0"></div>
+          <div class="col-md-2 d-grid"><button class="btn zv-btn-ghost" type="submit">Qo'shish</button></div>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if order.notes %}
+    <div class="zv-card zv-card-body">
+      <h6>Izoh</h6>
+      <div class="small text-muted">{{ order.notes|linebreaksbr }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h6>To'lov</h6>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <span class="zv-status {{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+          <span class="fw-semibold">{{ order.total|floatformat:0 }} {{ order.currency }}</span>
+        </div>
+        {% if can_manage and order.payment_status != 'paid' %}
+        <form method="post" action="{% url 'orders:mark_paid' order.pk %}" class="mt-3" data-confirm="To'lov qo'lda tasdiqlansinmi? Bu amal audit jurnaliga yoziladi.">
+          {% csrf_token %}
+          <button class="btn zv-btn-primary btn-sm w-100" type="submit">To'lovni tasdiqlash</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="zv-card mb-3">
+      <div class="zv-card-body">
+        <h6>Mijoz va yetkazish</h6>
+        <div class="small d-grid gap-2 mt-2">
+          <div><span class="text-muted">Mijoz:</span> {% if order.contact %}<a href="{% url 'contacts:detail' order.contact.pk %}">{{ order.contact.display_name }}</a>{% else %}—{% endif %}</div>
+          <div><span class="text-muted">Telefon:</span> {{ order.contact.phone|default:"—" }}</div>
+          <div><span class="text-muted">Manzil:</span> {{ order.delivery_address|default:"—" }}</div>
+          <div><span class="text-muted">Mas'ul:</span> {{ order.assigned_to.display_name|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if order.conversation %}
+    <div class="zv-card zv-card-body">
+      <h6>Manba suhbat</h6>
+      <a href="{{ order.conversation.get_absolute_url }}" class="small">Suhbatni ochish <i class="bi bi-arrow-right"></i></a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

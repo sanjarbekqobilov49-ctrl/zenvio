@@ -1,0 +1,35 @@
+{% extends "app/base_app.html" %}
+{% block title %}{% if is_new %}Yangi hujjat{% else %}Hujjatni tahrirlash{% endif %} — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Bilim hujjati{% endblock %}
+{% block page_sub %}AI konteksti{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="zv-page-title">{% if is_new %}Yangi hujjat{% else %}{{ document.title }}{% endif %}</h1>
+    <p class="zv-page-sub">Aniq va qisqa yozing — AI shu matndan javob tayyorlaydi.</p>
+  </div>
+  <a href="{% url 'knowledge:list' %}" class="btn zv-btn-ghost btn-sm">Orqaga</a>
+</div>
+<div class="zv-card">
+  <div class="zv-card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="zv-callout danger mb-3">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name == 'answer' or field.name == 'content' or field.name == 'title' or field.name == 'question' %}col-12{% else %}col-md-6{% endif %}">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn zv-btn-primary" type="submit">Saqlash</button>
+        <a href="{% url 'knowledge:list' %}" class="btn zv-btn-ghost">Bekor qilish</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

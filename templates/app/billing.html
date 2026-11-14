@@ -1,0 +1,141 @@
+{% extends "app/base_app.html" %}
+{% block title %}Obuna — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}Obuna{% endblock %}
+{% block page_sub %}Tarif, limitlar va to'lovlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">Obuna</h1>
+    <p class="zv-page-sub">Tarif to'lov tasdiqlangandan keyin faollashadi.</p>
+  </div>
+</div>
+
+{% if pending_manual %}
+<div class="zv-card mb-3 border-primary">
+  <div class="zv-card-body">
+    <h5 class="mb-2">To'lovni yakunlang</h5>
+    <p class="small text-muted mb-3">{{ pending_manual.subscription.plan.name }} tarifi uchun quyidagi summani kartaga o'tkazing. Admin to'lovni tekshirgach, obuna avtomatik faollashadi.</p>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="d-grid gap-2 small">
+          <div class="d-flex justify-content-between"><span class="text-muted">Summa</span><strong>{{ pending_manual.amount|floatformat:0 }} {{ pending_manual.currency }}</strong></div>
+          {% if PAYMENT_CARD_NUMBER %}
+          <div class="d-flex justify-content-between align-items-center"><span class="text-muted">Karta raqami</span><strong style="letter-spacing:.05em">{{ PAYMENT_CARD_NUMBER }}</strong></div>
+          {% if PAYMENT_CARD_HOLDER %}<div class="d-flex justify-content-between"><span class="text-muted">Karta egasi</span><span>{{ PAYMENT_CARD_HOLDER }}</span></div>{% endif %}
+          {% else %}
+          <div class="zv-callout warning small mb-0">Karta ma'lumoti uchun adminga murojaat qiling.</div>
+          {% endif %}
+          <div class="d-flex justify-content-between"><span class="text-muted">To'lov kodi</span><code>{{ pending_manual.provider_txn_id }}</code></div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="zv-callout small mb-2">O'tkazgandan keyin chek (skrinshot) va to'lov kodini adminga yuboring.</div>
+        {% if SUPPORT_TELEGRAM_URL %}
+        <a class="btn zv-btn-primary w-100" href="{{ SUPPORT_TELEGRAM_URL }}" target="_blank" rel="noopener">Adminga Telegram'da yozish</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body h-100">
+      <h6>Joriy tarif</h6>
+      <div class="zv-price my-2">{{ plan.name|default:"Tarif yo'q" }}</div>
+      <div class="text-muted small">Holat: {{ subscription.get_status_display|default:"—" }}</div>
+      <div class="text-muted small">Tugash: {{ subscription.current_period_end|date:"d.m.Y"|default:"—" }}</div>
+      {% if not can_manage %}<div class="zv-callout warning small mt-2 mb-0">Tarifni faqat egasi yoki administrator o'zgartiradi.</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body h-100">
+      <h6>AI limiti</h6>
+      <div class="d-flex justify-content-between small mt-2"><span class="text-muted">Ishlatilgan</span><span>{{ quota.used }} / {{ quota.limit }}</span></div>
+      <div class="zv-progress my-2"><span style="width: {% if quota.limit %}{% widthratio quota.used quota.limit 100 %}{% else %}0{% endif %}%"></span></div>
+      <div class="d-flex justify-content-between small"><span class="text-muted">Qolgan</span><span>{{ quota.remaining }}</span></div>
+      <div class="d-flex justify-content-between small mt-1"><span class="text-muted">Xarajat</span><span>{{ quota.cost_used|floatformat:2 }} / {{ quota.cost_limit|floatformat:2 }}</span></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body h-100">
+      <h6>Tarif limitlari</h6>
+      {% if plan %}
+      <div class="d-grid gap-1 small mt-2">
+        <div class="d-flex justify-content-between"><span class="text-muted">Kanallar</span><span>{{ current_workspace.channels.count }} / {{ plan.max_channels }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Xodimlar</span><span>{{ current_workspace.memberships.count }} / {{ plan.max_staff }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Kontaktlar</span><span>{{ current_workspace.contacts.count }} / {{ plan.max_contacts }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Bilim hujjatlari</span><span>{{ current_workspace.knowledge_documents.count }} / {{ plan.max_knowledge_docs }}</span></div>
+      </div>
+      {% else %}
+      <div class="text-muted small mt-2">Limitlar mavjud emas.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if can_manage %}
+<div class="zv-card mb-3">
+  <div class="zv-card-body">
+    <h5 class="mb-3">Tarifni tanlash</h5>
+    <form method="post" action="{% url 'billing:subscribe' %}" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-md-4"><label class="form-label" for="{{ plan_form.plan.id_for_label }}">Tarif</label>{{ plan_form.plan }}</div>
+      <div class="col-md-2"><label class="form-label" for="{{ plan_form.period.id_for_label }}">Davr</label>{{ plan_form.period }}</div>
+      <div class="col-md-3"><label class="form-label" for="{{ plan_form.provider.id_for_label }}">To'lov usuli</label>{{ plan_form.provider }}</div>
+      <div class="col-md-3 d-grid"><button class="btn zv-btn-primary" type="submit">Tanlash</button></div>
+      <div class="col-12">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="confirm_downgrade" value="1" id="confirmDowngrade">
+          <label class="form-check-label small text-muted" for="confirmDowngrade">Bepul tarifga o‘tsam, faol pullik obuna bekor qilinishini tasdiqlayman.</label>
+        </div>
+      </div>
+    </form>
+    <div class="form-text">Pulli tarif uchun to'lov yaratiladi. Bepul tarif faqat tasdiqlangach faollashadi.</div>
+    {% if SUPPORT_TELEGRAM_URL %}
+    <div class="small mt-2">To'lov qilishda muammo yoki savollar bo'lsa, <a href="{{ SUPPORT_TELEGRAM_URL }}" target="_blank" rel="noopener">adminga murojaat qiling</a>.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  {% for item in plans %}
+  <div class="col-md-6 col-xl-3">
+    <div class="zv-card zv-card-body h-100 {% if plan and plan.pk == item.pk %}border-primary{% endif %}">
+      <div class="d-flex justify-content-between"><h6>{{ item.name }}</h6>{% if plan and plan.pk == item.pk %}<span class="zv-status connected">Joriy</span>{% endif %}</div>
+      <div class="zv-price my-2" style="font-size:1.4rem">{{ item.price_monthly_display }}</div>
+      <div class="text-muted small mb-2">oyiga · {{ item.max_channels }} kanal · {{ item.max_staff }} xodim</div>
+      <ul class="small text-muted ps-3 mb-0">
+        {% for feature in item.features %}<li>{{ feature }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="zv-card mt-3">
+  <div class="zv-card-body">
+    <h5 class="mb-3">To'lovlar tarixi</h5>
+    <div class="table-responsive">
+      <table class="table zv-table align-middle mb-0">
+        <thead><tr><th>Sana</th><th>Provayder</th><th>Tranzaksiya</th><th>Summa</th><th>Holat</th></tr></thead>
+        <tbody>
+          {% for payment in payments %}
+          <tr>
+            <td class="small text-muted">{{ payment.created_at|date:"d.m.Y H:i" }}</td>
+            <td class="small">{{ payment.provider }}</td>
+            <td class="small"><code>{{ payment.provider_txn_id }}</code></td>
+            <td>{{ payment.amount|floatformat:0 }} {{ payment.currency }}</td>
+            <td><span class="zv-status {{ payment.status }}">{{ payment.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-muted small">To'lovlar yo'q.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

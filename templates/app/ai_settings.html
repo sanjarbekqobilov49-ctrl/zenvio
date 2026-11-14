@@ -1,0 +1,58 @@
+{% extends "app/base_app.html" %}
+{% block title %}AI sozlamalari — {{ current_workspace.name }}{% endblock %}
+{% block page_title %}AI sozlamalari{% endblock %}
+{% block page_sub %}Javob uslubi va kontekst{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="zv-page-title">AI sozlamalari</h1>
+    <p class="zv-page-sub">AI bilimlar bazasi va katalogdan foydalanadi; narxni o'ylab topmaydi.</p>
+  </div>
+  <a href="{% url 'ai:playground' %}" class="btn zv-btn-ghost btn-sm"><i class="bi bi-search me-1"></i> Kontekstni sinash</a>
+</div>
+{% if not can_edit %}<div class="zv-callout warning mb-3">Sozlamalarni faqat administrator yoki menejer o'zgartira oladi.</div>{% endif %}
+{% if ai_settings.provider == 'mock' %}<div class="zv-callout warning mb-3"><strong>Sinov rejimi.</strong> Hozir mock provayder ishlayapti — javoblar haqiqiy AI modelidan emas. Production uchun haqiqiy provayder va API kalitini sozlang.</div>{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="zv-card">
+      <div class="zv-card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="zv-callout danger mb-3">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="{% if field.name == 'business_info' or field.name == 'handoff_instructions' or field.name == 'tone' %}col-12{% else %}col-md-6{% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+          {% if can_edit %}<button class="btn zv-btn-primary mt-4" type="submit">Saqlash</button>{% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="zv-card zv-card-body mb-3">
+      <h6>AI holati</h6>
+      <div class="d-grid gap-2 small mt-2">
+        <div class="d-flex justify-content-between"><span class="text-muted">Yoqilgan</span>{% if ai_settings.is_enabled %}<span class="zv-status connected">Ha</span>{% else %}<span class="zv-status disabled">Yo'q</span>{% endif %}</div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Provayder</span><span>{{ ai_settings.provider }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Model</span><span>{{ ai_settings.model|default:"—" }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Tillar</span><span>{{ ai_settings.languages|join:", "|default:"uz" }}</span></div>
+      </div>
+    </div>
+    <div class="zv-card zv-card-body">
+      <h6>Muhim qoidalar</h6>
+      <ul class="small text-muted mb-0 ps-3">
+        <li>Narx faqat katalogdan olinadi.</li>
+        <li>Ma'lumot topilmasa AI operatorga topshiradi.</li>
+        <li>Operator suhbatni olgach AI javob bermaydi.</li>
+        <li>Har bir javob sarf jurnaliga yoziladi.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
