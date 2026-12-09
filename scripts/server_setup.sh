@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # Zenvio — yangi Ubuntu serverni bir marta sozlash (Eskiz VPS 2, 2 GB).
-# Ishlatish: sudo bash scripts/server_setup.sh
+# Ishlatish: sudo bash scripts/server_setup.sh            (nginx + certbot rejimi)
+#           sudo bash scripts/server_setup.sh --cloudflare (Cloudflare Tunnel rejimi)
 set -euo pipefail
+
+CLOUDFLARE_MODE=0
+if [[ "${1:-}" == "--cloudflare" ]]; then
+  CLOUDFLARE_MODE=1
+fi
 
 echo "==> Tizimni yangilash"
 apt-get update -y && apt-get upgrade -y
@@ -22,10 +28,19 @@ if ! command -v docker >/dev/null; then
 fi
 systemctl enable --now docker
 
-echo "==> Firewall: faqat SSH, HTTP, HTTPS ochiq"
 ufw allow OpenSSH
-ufw allow 80/tcp
-ufw allow 443/tcp
+if [[ "$CLOUDFLARE_MODE" == "1" ]]; then
+  # Tunnel chiquvchi ulanish ishlatadi: 80/443 portlarini ochish shart emas.
+  echo "==> Firewall: faqat SSH ochiq (Cloudflare Tunnel rejimi)"
+else
+  echo "==> Firewall: SSH, HTTP, HTTPS ochiq"
+  ufw allow 80/tcp
+  ufw allow 443/tcp
+fi
 ufw --force enable
 
-echo "==> Tayyor. Endi: cd /opt/zenvio && docker compose up -d --build"
+if [[ "$CLOUDFLARE_MODE" == "1" ]]; then
+  echo "==> Tayyor. Endi: cd /opt/zenvio && docker compose -f compose.yaml -f compose.cloudflare.yaml up -d --build"
+else
+  echo "==> Tayyor. Endi: cd /opt/zenvio && docker compose up -d --build"
+fi

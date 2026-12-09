@@ -1,11 +1,10 @@
-from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db.models import Count, Q, Sum
-from django.http import Http404, HttpResponse
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -113,7 +112,7 @@ def dashboard(request):
     from apps.billing.services import quota_period_start
     from apps.channels.models import ChannelConnection
     from apps.contacts.models import Contact
-    from apps.inbox.models import Conversation, Message
+    from apps.inbox.models import Conversation
     from apps.orders.models import Order
     from apps.usage.models import UsageRecord
 
@@ -175,7 +174,6 @@ def dashboard(request):
 @login_required
 @role_required()
 def reports(request):
-    from apps.channels.models import ChannelConnection
     from apps.inbox.models import Conversation, Message
     from apps.orders.models import Order
     from apps.usage.models import UsageRecord

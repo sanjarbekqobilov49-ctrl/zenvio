@@ -14,7 +14,7 @@ from apps.core.permissions import role_required
 from apps.core.services import audit_log, notify
 
 from .forms import InviteForm, MemberRoleForm, WorkspaceForm
-from .models import Invitation, Workspace, WorkspaceMembership
+from .models import Invitation, WorkspaceMembership
 
 
 @login_required

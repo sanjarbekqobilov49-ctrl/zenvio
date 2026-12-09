@@ -6,7 +6,6 @@ from decimal import Decimal, InvalidOperation
 
 import requests
 from django.conf import settings
-from django.utils import timezone
 
 from apps.billing.services import can_use_ai, warn_if_near_ai_limit
 from apps.core.services import audit_log, notify_once

@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Invitation, Workspace, WorkspaceMembership
+from .models import Workspace, WorkspaceMembership
 
 
 class WorkspaceForm(forms.ModelForm):

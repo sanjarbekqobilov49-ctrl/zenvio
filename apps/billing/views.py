@@ -9,7 +9,7 @@ from decimal import Decimal, InvalidOperation
 from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -228,7 +228,7 @@ def payment_webhook(request, provider):
             return JsonResponse(_payme_error(None, *PAYME_ERRORS["request"]))
         try:
             return JsonResponse(handle_payme(request, payload))
-        except ProviderConfigError as exc:
+        except ProviderConfigError:
             return JsonResponse(
                 _payme_error(payload.get("id"), *PAYME_ERRORS["auth"]), status=503
             )

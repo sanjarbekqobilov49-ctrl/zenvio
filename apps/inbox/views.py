@@ -16,7 +16,7 @@ from apps.core.permissions import OPERATION_ROLES, can_operate, role_required
 from apps.core.services import audit_log, parse_uuid
 
 from .forms import NoteForm, ReplyForm
-from .models import Conversation, InternalNote, Message
+from .models import Conversation, Message
 from .services import send_operator_message
 
 

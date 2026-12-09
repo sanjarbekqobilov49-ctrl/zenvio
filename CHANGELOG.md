@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09 — Cloudflare'ga joylash va kodni tozalash
+- Cloudflare Tunnel rejimi qo'shildi: `compose.cloudflare.yaml`, `deploy/nginx.cloudflare.conf`, `.env` da `CLOUDFLARE_TUNNEL_TOKEN`. Serverda 80/443 portlarini ochish va SSL sertifikati olish shart emas; mijozning haqiqiy IP manzili `CF-Connecting-IP` orqali olinadi (login/so'rov limitlari to'g'ri ishlaydi).
+- `scripts/server_setup.sh --cloudflare`: firewall faqat SSH'ni ochiq qoldiradi.
+- `DEPLOY_CLOUDFLARE.md`: VPS, domen, Tunnel va Cloudflare sozlamalari bo'yicha qo'llanma.
+- GitHub Actions: har bir push va PR'da migratsiyalar va testlar avtomatik tekshiriladi.
+- Ishlatilmagan importlar tozalandi, `automation/services.py` dagi BOM belgisi olib tashlandi.
+
 ## 2026-12-09 — Kod tekshiruvi va tuzatishlar
 - Testlar `.env` faylisiz ham o'tadi (test paytida HTTPS yo'naltirish o'chiriladi).
 - To'lovlar: Click orqali bekor qilingan to'lovni qayta tasdiqlab bo'lmaydi (-9); takroriy Payme `CancelTransaction` bir xil `cancel_time` qaytaradi; `GetStatement` Payme yaratilgan vaqti bo'yicha filtrlanadi; JSON obyekt bo'lmagan so'rovlar 500 bermaydi.
