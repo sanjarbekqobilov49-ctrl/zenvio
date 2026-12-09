@@ -38,8 +38,16 @@ class AISettings(models.Model):
     def save(self, *args, **kwargs):
         if not self.languages:
             self.languages = ["uz", "ru"]
-        if not self.provider:
-            self.provider = settings.AI_PROVIDER
-        if not self.model:
-            self.model = settings.AI_MODEL
+        # provider/model bo'sh qoldiriladi: bo'sh qiymat global AI_PROVIDER va
+        # AI_MODEL sozlamalarini bildiradi. Ilgari ular yaratilish paytidagi
+        # qiymat bilan "muzlatib" qo'yilardi va .env o'zgarganda eski ish
+        # maydonlari mock provayderda qolib ketardi.
         super().save(*args, **kwargs)
+
+    @property
+    def effective_provider(self):
+        return (self.provider or settings.AI_PROVIDER or "").strip().lower()
+
+    @property
+    def effective_model(self):
+        return self.model or settings.AI_MODEL

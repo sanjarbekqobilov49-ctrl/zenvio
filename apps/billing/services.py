@@ -67,9 +67,15 @@ def local_month_start(workspace):
 def quota_period_start(workspace):
     subscription = active_subscription(workspace)
     if subscription is not None and subscription.current_period_end is not None:
-        return subscription.current_period_end - timedelta(
-            days=period_days(subscription.period)
-        )
+        step = timedelta(days=period_days(subscription.period))
+        start = subscription.current_period_end - step
+        # Obuna muddatidan oldin uzaytirilsa current_period_end bir necha davr
+        # oldinga suriladi. Shunda boshlanish sanasi kelajakda qolib, ishlatilgan
+        # AI javoblari 0 deb hisoblanmasligi uchun joriy davrga qaytaramiz.
+        now = timezone.now()
+        while start > now:
+            start -= step
+        return start
     return local_month_start(workspace)
 
 

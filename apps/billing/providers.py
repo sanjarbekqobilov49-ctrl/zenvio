@@ -24,6 +24,14 @@ CLICK_ACTION_ERROR = -3
 CLICK_ALREADY_PAID = -4
 CLICK_TRANSACTION_ERROR = -6
 CLICK_FAILED = -7
+CLICK_TRANSACTION_CANCELLED = -9
+
+# Bekor qilingan/qaytarilgan to'lovni qayta tasdiqlab bo'lmaydi.
+CLOSED_PAYMENT_STATUSES = (
+    Payment.Status.CANCELED,
+    Payment.Status.FAILED,
+    Payment.Status.REFUNDED,
+)
 
 
 class ProviderConfigError(RuntimeError):
@@ -113,7 +121,10 @@ def handle_click(request, data):
     sign_time = str(data.get("sign_time", ""))
     sign_string = str(data.get("sign_string", ""))
     merchant_prepare_id = str(data.get("merchant_prepare_id", ""))
-    click_error = int(data.get("error", 0) or 0)
+    try:
+        click_error = int(data.get("error", 0) or 0)
+    except (TypeError, ValueError):
+        return {"error": CLICK_ACTION_ERROR, "error_note": "Error maydoni noto'g'ri."}
 
     if not all([click_trans_id, merchant_trans_id, amount_raw, action_raw, sign_time]):
         return {"error": CLICK_ACTION_ERROR, "error_note": "Majburiy maydonlar yo'q."}
@@ -157,9 +168,15 @@ def handle_click(request, data):
                 "merchant_trans_id": merchant_trans_id,
             }
 
-        payment.provider = "click"
-        payment.provider_ref = click_trans_id
-        payment.save(update_fields=["provider", "provider_ref"])
+        if payment.status in CLOSED_PAYMENT_STATUSES and not (
+            action == 1 and click_error < 0
+        ):
+            return {
+                "error": CLICK_TRANSACTION_CANCELLED,
+                "error_note": "Tranzaksiya bekor qilingan.",
+                "click_trans_id": click_trans_id,
+                "merchant_trans_id": merchant_trans_id,
+            }
 
         if action == 0:
             if payment.status == Payment.Status.SUCCEEDED:
@@ -169,6 +186,9 @@ def handle_click(request, data):
                     "click_trans_id": click_trans_id,
                     "merchant_trans_id": merchant_trans_id,
                 }
+            payment.provider = "click"
+            payment.provider_ref = click_trans_id
+            payment.save(update_fields=["provider", "provider_ref"])
             _record_event(
                 "payment:click",
                 f"prepare:{click_trans_id}",
@@ -190,6 +210,22 @@ def handle_click(request, data):
                     "error_note": "Prepare ID mos emas.",
                     "click_trans_id": click_trans_id,
                     "merchant_trans_id": merchant_trans_id,
+                }
+            if payment.provider_ref and payment.provider_ref != click_trans_id:
+                return {
+                    "error": CLICK_TRANSACTION_ERROR,
+                    "error_note": "Click tranzaksiya ID mos emas.",
+                    "click_trans_id": click_trans_id,
+                    "merchant_trans_id": merchant_trans_id,
+                }
+            if click_error < 0 and payment.status in CLOSED_PAYMENT_STATUSES:
+                # Bekor qilish takroran kelgan: holat allaqachon yopilgan.
+                return {
+                    "error": CLICK_SUCCESS,
+                    "error_note": "Success",
+                    "click_trans_id": click_trans_id,
+                    "merchant_trans_id": merchant_trans_id,
+                    "merchant_confirm_id": str(payment.pk),
                 }
             if click_error < 0:
                 was_paid = payment.status == Payment.Status.SUCCEEDED
@@ -213,6 +249,10 @@ def handle_click(request, data):
                     "merchant_confirm_id": str(payment.pk),
                 }
 
+            if payment.provider != "click" or payment.provider_ref != click_trans_id:
+                payment.provider = "click"
+                payment.provider_ref = click_trans_id
+                payment.save(update_fields=["provider", "provider_ref"])
             activate_paid_payment(payment)
             _record_event(
                 "payment:click",
@@ -438,10 +478,18 @@ def _handle_payme_method(request, method, params):
         payment = _payme_payment_for(params.get("id", ""))
         if payment is None:
             return "error", PAYME_ERRORS["txn"]
-        payload = dict(payment.payload or {})
-        payload["payme_reason"] = int(params.get("reason") or 0)
-        payload["payme_cancel_time"] = int(timezone.now().timestamp() * 1000)
         previous_status = payment.status
+        if previous_status in (Payment.Status.CANCELED, Payment.Status.REFUNDED) and (
+            (payment.payload or {}).get("payme_cancel_time")
+        ):
+            # Takroriy CancelTransaction: Payme bir xil cancel_time kutadi.
+            return "result", _payme_transaction(payment)
+        payload = dict(payment.payload or {})
+        try:
+            payload["payme_reason"] = int(params.get("reason") or 0)
+        except (TypeError, ValueError):
+            payload["payme_reason"] = 0
+        payload["payme_cancel_time"] = int(timezone.now().timestamp() * 1000)
         if previous_status == Payment.Status.SUCCEEDED:
             payment.status = Payment.Status.REFUNDED
         elif previous_status not in (Payment.Status.CANCELED, Payment.Status.REFUNDED):
@@ -471,18 +519,36 @@ def _handle_payme_method(request, method, params):
             except (TypeError, ValueError, OverflowError):
                 return None
 
-        start = _as_dt(params.get("from"))
-        end = _as_dt(params.get("to"))
+        def _as_ms(value):
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return None
+
+        start_ms = _as_ms(params.get("from"))
+        end_ms = _as_ms(params.get("to"))
         queryset = Payment.objects.filter(
             provider="payme", provider_ref__gt=""
         ).order_by("created_at")
+        # Bazadagi created_at bo'yicha keng oraliq bilan oldindan filtrlaymiz,
+        # aniq filtr esa Payme tranzaksiyasi yaratilgan vaqt (create_time) bo'yicha.
+        start = _as_dt(start_ms - 86_400_000) if start_ms is not None else None
         if start is not None:
             queryset = queryset.filter(created_at__gte=start)
+        end = _as_dt(end_ms) if end_ms is not None else None
         if end is not None:
             queryset = queryset.filter(created_at__lte=end)
-        return "result", {
-            "transactions": [_payme_transaction(payment) for payment in queryset[:1000]]
-        }
+        transactions = []
+        for payment in queryset[:5000]:
+            item = _payme_transaction(payment)
+            if start_ms is not None and item["create_time"] < start_ms:
+                continue
+            if end_ms is not None and item["create_time"] > end_ms:
+                continue
+            transactions.append(item)
+            if len(transactions) >= 1000:
+                break
+        return "result", {"transactions": transactions}
 
     return "error", PAYME_ERRORS["method"]
 

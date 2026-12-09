@@ -45,7 +45,11 @@ Set `DJANGO_DEBUG=False` in any non-development environment.
 - Click: `https://<domen>/billing/webhooks/click/`
 - Payme: `https://<domen>/billing/webhooks/payme/`
 
-## HTTPS yoqish
+## Cloudflare orqali joylash (tavsiya etiladi)
+
+Serverda port ochmasdan va sertifikatsiz HTTPS uchun Cloudflare Tunnel ishlating: `docker compose -f compose.yaml -f compose.cloudflare.yaml up -d --build`. To'liq qadamlar [DEPLOY_CLOUDFLARE.md](DEPLOY_CLOUDFLARE.md) faylida.
+
+## HTTPS yoqish (Cloudflare'siz, nginx + certbot)
 
 1. Domenni serverga yo'naltiring va sertifikat oling:
 

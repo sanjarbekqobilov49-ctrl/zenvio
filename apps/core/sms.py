@@ -63,7 +63,12 @@ def send_sms(phone, message):
         if not response.ok or data.get("status") == "error":
             raise SMSConfigError(data.get("message") or "SMS yuborilmadi.")
         return True
-    if provider in {"", "console"} or settings.DEBUG:
+    # Bo'sh provayder faqat DEBUG rejimida konsolga yoziladi. Productionda
+    # SMS_PROVIDER sozlanmagan bo'lsa, tasdiqlash kodi logga tushmasligi va
+    # foydalanuvchiga "yuborildi" deb noto'g'ri xabar berilmasligi kerak.
+    if provider == "console" or (provider == "" and settings.DEBUG):
         logger.info("SMS (console): %s -> %s", phone, message)
         return True
+    if provider == "":
+        raise SMSConfigError("SMS provayderi sozlanmagan (SMS_PROVIDER).")
     raise SMSConfigError(f"Noma'lum SMS_PROVIDER: {provider or 'bo`sh'}")

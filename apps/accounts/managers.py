@@ -4,6 +4,11 @@ from django.contrib.auth.base_user import BaseUserManager
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
+    def get_by_natural_key(self, username):
+        # Pochta manzillari kichik harfda saqlanadi; "User@Mail.com" bilan
+        # kirishga uringan foydalanuvchi ham o'z hisobiga kira olishi kerak.
+        return self.get(**{f"{self.model.USERNAME_FIELD}__iexact": username})
+
     def _create_user(self, email, password, **extra_fields):
         if not email:
             raise ValueError("Elektron pochta manzili majburiy.")

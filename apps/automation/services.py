@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import re
 from datetime import time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError

@@ -14,9 +14,26 @@ def sanitize_channel_error(value, *secrets_to_hide):
     for secret in secrets_to_hide:
         if secret:
             text = text.replace(str(secret), "***")
-    text = re.sub(r"(?i)(access_token=)[^&\s]+", r"\1***", text)
+    # URL query parametrlaridagi maxfiy qiymatlar (requests xatolarida to'liq URL
+    # chiqadi) foydalanuvchiga yoki logga tushmasligi kerak.
+    text = re.sub(
+        r"(?i)((?:access_token|client_secret|fb_exchange_token|code)=)[^&\s'\"]+",
+        r"\1***",
+        text,
+    )
     text = re.sub(r"(?i)(/bot)[^/\s]+", r"\1***", text)
     return text
+
+
+def _json_or_empty(response):
+    """Provayder JSON bo'lmagan javob (masalan, HTML 502) qaytarsa ham yiqilmaslik."""
+    if not response.content:
+        return {}
+    try:
+        data = response.json()
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def graph_url(path=""):
@@ -30,7 +47,7 @@ def telegram_call(token, method, payload=None, timeout=10):
         response = requests.post(url, json=payload or {}, timeout=timeout)
     except requests.RequestException as exc:
         raise RuntimeError(sanitize_channel_error(exc, token)) from None
-    data = response.json() if response.content else {}
+    data = _json_or_empty(response)
     if not response.ok or not data.get("ok"):
         description = data.get("description") or f"HTTP {response.status_code}"
         raise RuntimeError(sanitize_channel_error(description, token))
@@ -79,20 +96,24 @@ def instagram_oauth_url(state):
     return f"https://www.facebook.com/{settings.META_GRAPH_VERSION}/dialog/oauth?{urlencode(params)}"
 
 
+_GRAPH_SECRET_PARAMS = ("access_token", "client_secret", "fb_exchange_token", "code")
+
+
 def _graph_get(path, params, timeout=20):
+    secrets_to_hide = [params.get(key, "") for key in _GRAPH_SECRET_PARAMS]
     try:
         response = requests.get(graph_url(path), params=params, timeout=timeout)
     except requests.RequestException as exc:
-        raise RuntimeError(
-            sanitize_channel_error(exc, params.get("access_token", ""))
-        ) from None
-    data = response.json() if response.content else {}
+        raise RuntimeError(sanitize_channel_error(exc, *secrets_to_hide)) from None
+    data = _json_or_empty(response)
     if not response.ok or "error" in data:
         error = data.get("error") or {}
+        if not isinstance(error, dict):
+            error = {"message": str(error)}
         raise RuntimeError(
             sanitize_channel_error(
                 error.get("message") or f"HTTP {response.status_code}",
-                params.get("access_token", ""),
+                *secrets_to_hide,
             )
         )
     return data
@@ -245,9 +266,11 @@ def send_channel_message(channel, external_chat_id, text):
                 },
                 timeout=settings.AI_REQUEST_TIMEOUT,
             )
-            data = response.json()
+            data = _json_or_empty(response)
             if not response.ok or "error" in data:
-                raise RuntimeError(data.get("error", {}).get("message", "Meta API xatosi"))
+                error = data.get("error") or {}
+                message = error.get("message") if isinstance(error, dict) else str(error)
+                raise RuntimeError(message or f"Meta API xatosi (HTTP {response.status_code})")
             return {
                 "ok": True,
                 "external_id": str(data.get("message_id", "")),

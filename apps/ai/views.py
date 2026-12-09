@@ -3,7 +3,6 @@ from django.shortcuts import redirect, render
 
 from apps.core.permissions import role_required
 from apps.core.services import audit_log
-from apps.workspaces.models import WorkspaceMembership
 
 from .forms import AISettingsForm
 from .models import AISettings

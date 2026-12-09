@@ -1,5 +1,4 @@
 import logging
-from decimal import Decimal
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -80,6 +79,10 @@ def create_outbound_message(conversation, author_type, body, author_user=None):
     except Exception:  # noqa: BLE001
         logger.exception("Navbatga qo'yishda xatolik, xabar sinxron yuboriladi")
         deliver_message(message)
+    # Sinxron (eager) rejimda vazifa xabarni boshqa obyekt orqali yangilaydi;
+    # chaqiruvchi (masalan, operator javobi sahifasi) haqiqiy holatni ko'rishi
+    # uchun qiymatlarni bazadan qayta o'qiymiz.
+    message.refresh_from_db(fields=["status", "external_id", "error"])
     conversation.last_message_at = timezone.now()
     conversation.save(update_fields=["last_message_at", "updated_at"])
     return message

@@ -8,12 +8,16 @@ from django.views.decorators.http import require_POST
 
 from apps.catalog.models import Product
 from apps.core.permissions import role_required
-from apps.core.services import audit_log
+from apps.core.services import audit_log, parse_uuid
 from apps.workspaces.models import WorkspaceMembership
 
 from .forms import OrderForm, OrderItemFormSet
 from .models import Order, OrderItem
 from .services import next_order_number
+
+
+MAX_AMOUNT = Decimal("1000000000000")  # 10^12, max_digits=14 / decimal_places=2
+MAX_QUANTITY = 1_000_000
 
 
 def _parse_item_values(request):
@@ -27,6 +31,11 @@ def _parse_item_values(request):
         return None, None, None, "Miqdor 1 yoki undan katta bo'lishi kerak."
     if not unit_price.is_finite() or unit_price < 0:
         return None, None, None, "Narx manfiy yoki noto'g'ri bo'lishi mumkin emas."
+    # DecimalField(max_digits=14, decimal_places=2) chegarasi; aks holda
+    # PostgreSQL'da DataError (500) yuz beradi.
+    if unit_price >= MAX_AMOUNT or quantity > MAX_QUANTITY or unit_price * quantity >= MAX_AMOUNT:
+        return None, None, None, "Miqdor yoki narx juda katta."
+    unit_price = unit_price.quantize(Decimal("0.01"))
     if not name:
         return None, None, None, "Mahsulot nomini kiriting."
     return name, quantity, unit_price, ""
@@ -74,9 +83,11 @@ def order_create(request):
     conversation_id = request.POST.get("conversation") or request.GET.get("conversation")
     conversation = None
     if conversation_id:
-        conversation = Conversation.objects.filter(
-            pk=conversation_id, workspace=request.workspace
-        ).first()
+        conversation_uuid = parse_uuid(conversation_id)
+        if conversation_uuid is not None:
+            conversation = Conversation.objects.filter(
+                pk=conversation_uuid, workspace=request.workspace
+            ).first()
         conversation_id = str(conversation.pk) if conversation else ""
     initial = {}
     if conversation and conversation.contact_id:
@@ -189,7 +200,7 @@ def order_mark_paid(request, order_id):
 @require_POST
 def order_add_item(request, order_id):
     order = get_object_or_404(Order, pk=order_id, workspace=request.workspace)
-    product_id = request.POST.get("product") or ""
+    product_id = parse_uuid(request.POST.get("product"))
     product = None
     if product_id:
         product = Product.objects.filter(

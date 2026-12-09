@@ -1,0 +1,31 @@
+# Cloudflare Tunnel orqali ishga tushirish:
+#   docker compose -f compose.yaml -f compose.cloudflare.yaml up -d --build
+#
+# Bu rejimda serverda 80/443 portlarini ochish shart emas: cloudflared
+# Cloudflare'ga o'zi chiquvchi ulanish o'rnatadi, HTTPS sertifikatini
+# Cloudflare beradi. .env faylida CLOUDFLARE_TUNNEL_TOKEN bo'lishi kerak.
+services:
+  web:
+    environment:
+      # nginx X-Forwarded-Proto: https yuboradi, shuning uchun yo'naltirish
+      # siklga tushmaydi; HTTP so'rovlar HTTPS ga o'tkaziladi.
+      DJANGO_SECURE_SSL_REDIRECT: "True"
+      TRUST_X_FORWARDED_FOR: "True"
+
+  nginx:
+    # Internetga port ochilmaydi, faqat cloudflared ulanadi.
+    ports: !reset []
+    volumes:
+      - ./deploy/nginx.cloudflare.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_data:/static:ro
+      - media_data:/media:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN .env faylida majburiy}
+    depends_on:
+      nginx:
+        condition: service_healthy

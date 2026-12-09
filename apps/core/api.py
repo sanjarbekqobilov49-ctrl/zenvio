@@ -1,4 +1,3 @@
-from django.db.models import Count
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -89,7 +88,7 @@ class MessageSerializer(serializers.Serializer):
 
 class ConversationDetailView(APIView):
     def get(self, request, conversation_id):
-        from apps.inbox.models import Conversation, Message
+        from apps.inbox.models import Conversation
 
         if request.workspace is None:
             return Response({"detail": "Workspace yo'q."}, status=400)
