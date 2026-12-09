@@ -1,8 +1,23 @@
 import logging
+import uuid
 
 from django.conf import settings
 
 logger = logging.getLogger("zenvio")
+
+
+def parse_uuid(value):
+    """Matnni UUID ga aylantiradi; noto'g'ri qiymat uchun None qaytaradi.
+
+    URL/forma parametrlaridagi buzuq ID'lar ORM'da ValidationError (500)
+    keltirib chiqarmasligi uchun ishlatiladi.
+    """
+    if not value:
+        return None
+    try:
+        return uuid.UUID(str(value))
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 def client_ip(request):

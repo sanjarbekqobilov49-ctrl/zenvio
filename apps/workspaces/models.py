@@ -146,11 +146,17 @@ class Invitation(models.Model):
         return self.accepted_at is None and self.expires_at > timezone.now()
 
     def accept(self, user):
-        membership, _ = WorkspaceMembership.objects.get_or_create(
+        membership, created = WorkspaceMembership.objects.get_or_create(
             workspace=self.workspace,
             user=user,
             defaults={"role": self.role, "is_active": True},
         )
+        if not created and not membership.is_active:
+            # Avval o'chirilgan a'zolik yangi taklif bilan qayta faollashadi.
+            membership.is_active = True
+            if membership.role != WorkspaceMembership.Role.OWNER:
+                membership.role = self.role
+            membership.save(update_fields=["is_active", "role"])
         self.accepted_at = timezone.now()
         self.save(update_fields=["accepted_at"])
         return membership

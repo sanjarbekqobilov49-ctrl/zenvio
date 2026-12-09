@@ -16,7 +16,7 @@ from apps.audit.models import AuditLog, BackgroundTaskRecord, WebhookEvent
 from apps.billing.models import Payment, Plan, PlanChange, Subscription
 from apps.billing.services import activate_paid_payment, deactivate_paid_payment
 from apps.channels.models import ChannelConnection
-from apps.core.services import audit_log
+from apps.core.services import audit_log, parse_uuid
 from apps.orders.models import Order
 from apps.usage.models import UsageRecord
 from apps.workspaces.models import Workspace
@@ -340,7 +340,11 @@ def subscription_change_plan(request, subscription_id):
     subscription = get_object_or_404(
         Subscription.objects.select_related("workspace", "plan"), pk=subscription_id
     )
-    plan = get_object_or_404(Plan, pk=request.POST.get("plan_id"))
+    plan_id = parse_uuid(request.POST.get("plan_id"))
+    if plan_id is None:
+        messages.error(request, "Tarifni tanlang.")
+        return redirect("platform_admin:subscriptions")
+    plan = get_object_or_404(Plan, pk=plan_id)
     if plan.pk == subscription.plan_id:
         messages.info(request, "Obuna allaqachon shu tarifda.")
         return redirect("platform_admin:subscriptions")

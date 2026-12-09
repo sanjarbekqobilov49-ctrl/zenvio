@@ -382,11 +382,8 @@ def get_provider(ai_settings):
 
 def _record_usage(conversation, result):
     workspace = conversation.workspace
-    model = (
-        conversation.workspace.ai_settings.model
-        if hasattr(workspace, "ai_settings")
-        else ""
-    )
+    ai_settings = getattr(workspace, "ai_settings", None)
+    model = getattr(ai_settings, "model", "") or settings.AI_MODEL
     meta = {
         "simulated": result.simulated,
         "cost_currency": settings.AI_COST_CURRENCY,
@@ -485,9 +482,9 @@ def handle_incoming_ai(conversation, incoming_text):
 
     history = list(conversation.messages.order_by("-created_at")[:6])
     history.reverse()
-    provider = get_provider(ai_settings)
 
     try:
+        provider = get_provider(ai_settings)
         result = provider.generate(
             workspace=workspace,
             ai_settings=ai_settings,

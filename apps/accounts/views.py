@@ -158,12 +158,16 @@ def logout_view(request):
 def profile(request):
     if request.method == "POST":
         old_email = request.user.email
+        old_phone = request.user.phone
         form = ProfileForm(request.POST, instance=request.user)
         if form.is_valid():
             user = form.save(commit=False)
             email_changed = user.email != old_email
             if email_changed:
                 user.email_verified = False
+            if (user.phone or "") != (old_phone or ""):
+                # Yangi raqam hali tasdiqlanmagan.
+                user.phone_verified = False
             user.save()
             if email_changed:
                 try:

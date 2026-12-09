@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from apps.channels.models import ChannelConnection
 from apps.channels.services import telegram_call
 from apps.core.permissions import OPERATION_ROLES, can_operate, role_required
-from apps.core.services import audit_log
+from apps.core.services import audit_log, parse_uuid
 
 from .forms import NoteForm, ReplyForm
 from .models import Conversation, InternalNote, Message
@@ -36,13 +36,22 @@ def conversation_list(request):
     if status:
         queryset = queryset.filter(status=status)
     if channel:
-        queryset = queryset.filter(channel_id=channel)
+        channel_uuid = parse_uuid(channel)
+        queryset = (
+            queryset.filter(channel_id=channel_uuid)
+            if channel_uuid
+            else queryset.none()
+        )
     if operator == "me":
         queryset = queryset.filter(assigned_to=request.user)
     elif operator == "unassigned":
         queryset = queryset.filter(assigned_to__isnull=True)
     elif operator:
-        queryset = queryset.filter(assigned_to_id=operator)
+        queryset = (
+            queryset.filter(assigned_to_id=int(operator))
+            if operator.isdigit()
+            else queryset.none()
+        )
     if tag:
         queryset = queryset.annotate(
             tags_text=Cast("tags", output_field=TextField())
@@ -120,6 +129,10 @@ def conversation_detail(request, conversation_id):
     )
 
 
+INLINE_MEDIA_PREFIXES = ("image/", "video/", "audio/")
+UNSAFE_INLINE_TYPES = {"image/svg+xml"}
+
+
 @role_required()
 def message_media(request, message_id):
     message = get_object_or_404(
@@ -156,13 +169,27 @@ def message_media(request, message_id):
     except Exception:  # noqa: BLE001
         raise Http404 from None
     filename = file_path.rsplit("/", 1)[-1]
+    filename = "".join(
+        ch for ch in filename if ch.isalnum() or ch in "._-"
+    ) or "file"
     content_type = (
-        upstream.headers.get("Content-Type")
+        (upstream.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         or mimetypes.guess_type(filename)[0]
         or "application/octet-stream"
     )
+    # Mijoz yuborgan faylni ilova domenida "inline" ko'rsatish xavfli: HTML yoki
+    # SVG hujjat operator sessiyasida skript ishga tushirishi mumkin (XSS).
+    # Shuning uchun faqat xavfsiz media turlari inline, qolganlari yuklab olinadi.
+    is_safe_media = content_type.startswith(INLINE_MEDIA_PREFIXES) and (
+        content_type not in UNSAFE_INLINE_TYPES
+    )
+    if not is_safe_media:
+        content_type = "application/octet-stream"
     response = FileResponse(upstream.raw, content_type=content_type)
-    response["Content-Disposition"] = f'inline; filename="{filename}"'
+    disposition = "inline" if is_safe_media else "attachment"
+    response["Content-Disposition"] = f'{disposition}; filename="{filename}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "sandbox; default-src 'none'"
     return response
 
 

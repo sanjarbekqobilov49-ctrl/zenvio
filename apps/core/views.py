@@ -119,7 +119,9 @@ def dashboard(request):
 
     workspace = request.workspace
     now = timezone.now()
-    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    # "Bugun" foydalanuvchining mahalliy vaqti (TIME_ZONE) bo'yicha hisoblanadi;
+    # UTC yarim tunidan emas (Toshkentda 05:00 gacha kecha hisoblanardi).
+    today = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
     month_start = quota_period_start(workspace)
 
     conversations = Conversation.objects.filter(workspace=workspace)

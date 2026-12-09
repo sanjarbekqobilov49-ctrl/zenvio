@@ -221,7 +221,8 @@ def instagram_oauth_callback(request):
         accounts = fetch_instagram_accounts(user_token)
     except Exception as exc:  # noqa: BLE001
         logger.exception("Instagram OAuth xatosi")
-        messages.error(request, f"Meta bilan ulanishda xatolik: {exc}")
+        error = sanitize_channel_error(exc, settings.META_APP_SECRET, code)
+        messages.error(request, f"Meta bilan ulanishda xatolik: {error}")
         return redirect("channels:integrations")
 
     if not accounts:
@@ -401,13 +402,15 @@ def telegram_webhook(request, channel_id):
         update = json.loads(request.body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
         return JsonResponse({"ok": False, "error": "invalid json"}, status=400)
+    if not isinstance(update, dict):
+        return JsonResponse({"ok": False, "error": "invalid payload"}, status=400)
 
     update_id = update.get("update_id")
     if update_id is None:
         return JsonResponse({"ok": True})
 
     message = update.get("message") or update.get("edited_message")
-    if not message or "chat" not in message:
+    if not isinstance(message, dict) or not isinstance(message.get("chat"), dict):
         return JsonResponse({"ok": True})
 
     edited = "edited_message" in update and "message" not in update
@@ -472,8 +475,12 @@ def instagram_webhook(request):
         payload = json.loads(request.body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
         return JsonResponse({"ok": False}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({"ok": False}, status=400)
 
-    for entry in payload.get("entry", []):
+    for entry in payload.get("entry") or []:
+        if not isinstance(entry, dict):
+            continue
         channel = ChannelConnection.objects.filter(
             kind=ChannelConnection.Kind.INSTAGRAM,
             external_id=str(entry.get("id", "")),
@@ -481,8 +488,12 @@ def instagram_webhook(request):
         ).first()
         if channel is None:
             continue
-        for event in entry.get("messaging", []):
+        for event in entry.get("messaging") or []:
+            if not isinstance(event, dict):
+                continue
             message = event.get("message") or {}
+            if not isinstance(message, dict):
+                continue
             mid = message.get("mid")
             sender = event.get("sender", {}).get("id")
             if (
@@ -554,7 +565,7 @@ def _meta_signed_payload(request):
     if not signed:
         try:
             body = json.loads(request.body.decode("utf-8") or "{}")
-            signed = body.get("signed_request", "")
+            signed = body.get("signed_request", "") if isinstance(body, dict) else ""
         except (ValueError, UnicodeDecodeError):
             signed = ""
     return _parse_meta_signed_request(signed)

@@ -209,6 +209,8 @@ def payment_webhook(request, provider):
             data = request.POST.dict() if request.POST else json.loads(
                 request.body.decode("utf-8")
             )
+            if not isinstance(data, dict):
+                raise ValueError("payload object bo'lishi kerak")
             return JsonResponse(handle_click(request, data))
         except ProviderConfigError as exc:
             return JsonResponse({"error": -1, "error_note": str(exc)}, status=503)
@@ -222,6 +224,8 @@ def payment_webhook(request, provider):
             payload = json.loads(request.body.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return JsonResponse(_payme_error(None, *PAYME_ERRORS["parse"]))
+        if not isinstance(payload, dict):
+            return JsonResponse(_payme_error(None, *PAYME_ERRORS["request"]))
         try:
             return JsonResponse(handle_payme(request, payload))
         except ProviderConfigError as exc:
@@ -242,6 +246,8 @@ def payment_webhook(request, provider):
         payload = json.loads(request.body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
         return JsonResponse({"ok": False, "error": "invalid json"}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({"ok": False, "error": "invalid payload"}, status=400)
 
     provided = request.headers.get("X-Zenvio-Signature", "")
     expected = hmac.new(
